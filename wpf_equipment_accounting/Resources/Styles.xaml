@@ -19,12 +19,9 @@
     <SolidColorBrush x:Key="PrimaryBrush" Color="#2D6A4F"/>
     <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#1B4332"/>
 
-    <SolidColorBrush x:Key="StatusInUseBg" Color="#D8F3DC"/>
-    <SolidColorBrush x:Key="StatusInUseFg" Color="#1B4332"/>
-    <SolidColorBrush x:Key="StatusReserveBg" Color="#FEF3C7"/>
-    <SolidColorBrush x:Key="StatusReserveFg" Color="#92400E"/>
-    <SolidColorBrush x:Key="StatusWrittenOffBg" Color="#E5E7EB"/>
-    <SolidColorBrush x:Key="StatusWrittenOffFg" Color="#374151"/>
+    <SolidColorBrush x:Key="StatusInUse" Color="#1B4332"/>
+    <SolidColorBrush x:Key="StatusReserve" Color="#92400E"/>
+    <SolidColorBrush x:Key="StatusWrittenOff" Color="#374151"/>
 
     <Style TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Segoe UI"/>
@@ -34,7 +31,6 @@
 
     <Style x:Key="PrimaryBtn" TargetType="Button">
         <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
-        <Setter Property="Foreground" Value="#FFFFFF"/>
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -43,12 +39,23 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border x:Name="Bd"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="3"
+                        Padding="{TemplateBinding Padding}">
+                        <TextBlock x:Name="BtnText"
+                               Text="{TemplateBinding Content}"
+                               Foreground="#FFFFFF"
+                               FontFamily="{TemplateBinding FontFamily}"
+                               FontSize="{TemplateBinding FontSize}"
+                               FontWeight="{TemplateBinding FontWeight}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryHoverBrush}"/>
+                            <Setter TargetName="BtnText" Property="Foreground" Value="#D8F3DC"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
@@ -59,7 +66,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="GhostActionBtn" TargetType="Button">
+    <Style x:Key="WhiteBtn" TargetType="Button">
         <Setter Property="Background" Value="#FFFFFF"/>
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}"/>
