@@ -32,7 +32,7 @@ namespace wpf_equipment_accounting.Pages
 
         private void Cancel(object sender, RoutedEventArgs e)
         {
-
+            NavigationService.GoBack();
         }
 
         private void Save(object sender, RoutedEventArgs e)

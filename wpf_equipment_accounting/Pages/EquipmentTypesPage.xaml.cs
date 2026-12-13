@@ -27,7 +27,7 @@ namespace wpf_equipment_accounting.Pages
 
         private void NewType(object sender, RoutedEventArgs e)
         {
-
+            
         }
 
         private void ResetSearch(object sender, RoutedEventArgs e)

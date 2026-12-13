@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:wpf_equipment_accounting"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800" MinHeight="450" MinWidth="800"
-        WindowStartupLocation="CenterScreen" Background="{StaticResource AppBgBrush}" SizeToContent="WidthAndHeight">
+        WindowStartupLocation="CenterScreen" Background="{StaticResource AppBgBrush}">
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="220"/>
@@ -46,8 +46,9 @@
                     </Grid>
                 </Border>
 
-                <Frame x:Name="frame" Grid.Column="1" NavigationUIVisibility="Hidden"/>
             </Grid>
         </Border>
+        
+        <Frame x:Name="frame" Grid.Column="1" NavigationUIVisibility="Hidden"/>
     </Grid>
 </Window>

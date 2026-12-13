@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using wpf_equipment_accounting.Pages;
 
 namespace wpf_equipment_accounting
 {
@@ -19,26 +20,27 @@ namespace wpf_equipment_accounting
         public MainWindow()
         {
             InitializeComponent();
+            frame.Navigate(new EquipmentPage());
         }
 
         private void NavEquipment(object sender, RoutedEventArgs e)
         {
-
+            frame.Navigate(new EquipmentPage());
         }
 
         private void NavMovements(object sender, RoutedEventArgs e)
         {
-
+            frame.Navigate(new MovementsPage());
         }
 
         private void NavTypes(object sender, RoutedEventArgs e)
         {
-
+            frame.Navigate(new EquipmentTypesPage());
         }
 
         private void NavAudit(object sender, RoutedEventArgs e)
         {
-
+            frame.Navigate(new AuditLogsPage());
         }
     }
 }

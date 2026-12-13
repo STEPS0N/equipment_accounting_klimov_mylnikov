@@ -27,7 +27,7 @@ namespace wpf_equipment_accounting.Pages
 
         private void Back(object sender, RoutedEventArgs e)
         {
-
+            NavigationService.GoBack();
         }
     }
 }

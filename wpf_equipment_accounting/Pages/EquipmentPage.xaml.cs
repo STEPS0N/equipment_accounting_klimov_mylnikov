@@ -30,11 +30,6 @@ namespace wpf_equipment_accounting.Pages
 
         }
 
-        private void AddEquipment(object sender, RoutedEventArgs e)
-        {
-
-        }
-
         private void ResetFilters(object sender, RoutedEventArgs e)
         {
 
@@ -45,19 +40,24 @@ namespace wpf_equipment_accounting.Pages
 
         }
 
-        private void EditEquipment(object sender, RoutedEventArgs e)
+        private void DeleteEquipment(object sender, RoutedEventArgs e)
         {
 
+        }
+
+        private void AddEquipment(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new EquipmentAddEditPage());
+        }
+
+        private void EditEquipment(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new EquipmentAddEditPage());
         }
 
         private void ShowQr(object sender, RoutedEventArgs e)
         {
-
-        }
-
-        private void DeleteEquipment(object sender, RoutedEventArgs e)
-        {
-
+            NavigationService.Navigate(new QrCodePage());
         }
     }
 }
