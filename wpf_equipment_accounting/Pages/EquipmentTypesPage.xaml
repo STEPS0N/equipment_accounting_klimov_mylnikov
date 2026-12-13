@@ -57,7 +57,6 @@
                 <DataGrid Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilteredTypes}" SelectedItem="{Binding SelectedType}">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Наименование типа" Binding="{Binding Name}" Width="*"/>
-                        <DataGridTextColumn Header="Позиций" Binding="{Binding EquipmentCount}" Width="90"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>

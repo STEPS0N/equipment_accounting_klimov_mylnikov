@@ -151,6 +151,26 @@
                                 <TextBlock Grid.Column="1" Text="{Binding CommissionedAt, StringFormat=dd.MM.yyyy}" FontSize="12"/>
                             </Grid>
 
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="105"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <TextBlock Grid.Column="0" Text="Аудитория" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding CurrentRoomName}" FontSize="12" FontWeight="Medium"/>
+                            </Grid>
+                            
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="105"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <TextBlock Grid.Column="0" Text="МОЛ" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding CurrentMolName}" FontSize="12" FontWeight="Medium"/>
+                            </Grid>
+
                             <TextBlock Text="Характеристики" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
                             <TextBlock Text="{Binding Characteristics}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
