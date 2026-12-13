@@ -5,6 +5,8 @@ VisualStudioVersion = 17.14.37314.3
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "models_library", "models_library\models_library.csproj", "{F8A5B3FE-F283-4E52-B566-F243173642EC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "wpf_equipment_accounting", "wpf_equipment_accounting\wpf_equipment_accounting.csproj", "{54C5CDED-1B54-4EC0-8D89-E7F074501AC0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{F8A5B3FE-F283-4E52-B566-F243173642EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F8A5B3FE-F283-4E52-B566-F243173642EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F8A5B3FE-F283-4E52-B566-F243173642EC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{54C5CDED-1B54-4EC0-8D89-E7F074501AC0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{54C5CDED-1B54-4EC0-8D89-E7F074501AC0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{54C5CDED-1B54-4EC0-8D89-E7F074501AC0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{54C5CDED-1B54-4EC0-8D89-E7F074501AC0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
