@@ -92,7 +92,6 @@
     </Style>
 
     <Style x:Key="NavItem" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="#B7E4C7"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="13"/>
@@ -102,18 +101,27 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter VerticalAlignment="Center"/>
+                    <Border x:Name="Bd"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="3"
+                        Padding="{TemplateBinding Padding}">
+                        <TextBlock x:Name="ItemText"
+                               Text="{TemplateBinding Content}"
+                               Foreground="#B7E4C7"
+                               FontFamily="{TemplateBinding FontFamily}"
+                               FontSize="{TemplateBinding FontSize}"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarHoverBrush}"/>
-                            <Setter Property="Foreground" Value="#D8F3DC"/>
+                            <Setter TargetName="ItemText" Property="Foreground" Value="#D8F3DC"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarActiveBrush}"/>
-                            <Setter Property="Foreground" Value="#FFFFFF"/>
-                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter TargetName="ItemText" Property="Foreground" Value="#FFFFFF"/>
+                            <Setter TargetName="ItemText" Property="FontWeight" Value="SemiBold"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
