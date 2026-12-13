@@ -1,0 +1,100 @@
+﻿<Page x:Class="wpf_equipment_accounting.Pages.EquipmentTypesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:wpf_equipment_accounting.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="EquipmentTypesPage" Background="{StaticResource AppBgBrush}">
+    
+    <Grid Margin="20,15,20,15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0" VerticalAlignment="Center">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Типы оборудования" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock Grid.Row="1" Text="Справочник категорий для позиций в реестре" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0"/>
+            </Grid>
+
+            <Button Grid.Column="1" Style="{StaticResource PrimaryBtn}" Content="Новый тип" VerticalAlignment="Center" Click="NewType"/>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,12,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBox Grid.Column="0" Style="{StaticResource SearchBox}" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Поиск по наименованию типа"/>
+
+            <Button Grid.Column="2" Style="{StaticResource WhiteBtn}" Content="Сброс" Click="ResetSearch"/>
+        </Grid>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="320"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="3">
+                <DataGrid Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilteredTypes}" SelectedItem="{Binding SelectedType}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Наименование типа" Binding="{Binding Name}" Width="*"/>
+                        <DataGridTextColumn Header="Позиций" Binding="{Binding EquipmentCount}" Width="90"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <Border Grid.Column="2" Padding="15,10,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Тип оборудования" FontSize="15" FontWeight="Bold"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+
+                    <Grid Grid.Row="1" DataContext="{Binding EditingType}" VerticalAlignment="Top">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Наименование" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <TextBox Grid.Row="1" Style="{StaticResource SearchBox}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+                    </Grid>
+
+                    <Grid Grid.Row="2" Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <Button Grid.Column="0" Style="{StaticResource PrimaryBtn}" Content="Сохранить" Click="SaveType"/>
+                        <Button Grid.Column="2" Style="{StaticResource WhiteBtn}" Content="Удалить" Click="DeleteType"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>
