@@ -193,10 +193,13 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="6"/>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             
                             <Button Grid.Column="0" Style="{StaticResource WhiteBtn}" Content="Редактировать" Click="EditEquipment"/>
                             <Button Grid.Column="2" Style="{StaticResource WhiteBtn}" Content="QR-код" Click="ShowQr"/>
+                            <Button Grid.Column="4" Style="{StaticResource WhiteBtn}" Content="Удалить" Click="DeleteEquipment"/>
                         </Grid>
                     </Grid>
                 </Grid>

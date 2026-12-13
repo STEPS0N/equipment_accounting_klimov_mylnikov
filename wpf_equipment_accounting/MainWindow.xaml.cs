@@ -31,11 +31,6 @@ namespace wpf_equipment_accounting
 
         }
 
-        private void NavRooms(object sender, RoutedEventArgs e)
-        {
-
-        }
-
         private void NavTypes(object sender, RoutedEventArgs e)
         {
 

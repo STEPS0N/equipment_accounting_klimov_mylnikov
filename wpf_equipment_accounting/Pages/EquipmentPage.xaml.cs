@@ -54,5 +54,10 @@ namespace wpf_equipment_accounting.Pages
         {
 
         }
+
+        private void DeleteEquipment(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }
