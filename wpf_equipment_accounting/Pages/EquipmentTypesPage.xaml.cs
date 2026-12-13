@@ -25,11 +25,6 @@ namespace wpf_equipment_accounting.Pages
             InitializeComponent();
         }
 
-        private void NewType(object sender, RoutedEventArgs e)
-        {
-            
-        }
-
         private void ResetSearch(object sender, RoutedEventArgs e)
         {
 
@@ -43,6 +38,16 @@ namespace wpf_equipment_accounting.Pages
         private void DeleteType(object sender, RoutedEventArgs e)
         {
 
+        }
+
+        private void EditType(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new EquipmentTypeAddEditPage());
+        }
+
+        private void AddType(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new EquipmentTypeAddEditPage());
         }
     }
 }

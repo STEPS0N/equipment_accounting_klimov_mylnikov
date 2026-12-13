@@ -7,7 +7,7 @@
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="EquipmentTypesPage" Background="{StaticResource AppBgBrush}">
-    
+
     <Grid Margin="20,15,20,15">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -30,7 +30,10 @@
                 <TextBlock Grid.Row="1" Text="Справочник категорий для позиций в реестре" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0"/>
             </Grid>
 
-            <Button Grid.Column="1" Style="{StaticResource PrimaryBtn}" Content="Новый тип" VerticalAlignment="Center" Click="NewType"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource WhiteBtn}" Content="Редактировать" Margin="0,0,6,0" Click="EditType"/>
+                <Button Style="{StaticResource PrimaryBtn}" Content="Добавить тип" Click="AddType"/>
+            </StackPanel>
         </Grid>
 
         <Grid Grid.Row="1" Margin="0,12,0,10">
@@ -46,54 +49,12 @@
             <Button Grid.Column="2" Style="{StaticResource WhiteBtn}" Content="Сброс" Click="ResetSearch"/>
         </Grid>
 
-        <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="14"/>
-                <ColumnDefinition Width="320"/>
-            </Grid.ColumnDefinitions>
-
-            <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="3">
-                <DataGrid Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilteredTypes}" SelectedItem="{Binding SelectedType}">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Наименование типа" Binding="{Binding Name}" Width="*"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Border>
-
-            <Border Grid.Column="2" Padding="15,10,0,0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <TextBlock Grid.Row="0" Text="Тип оборудования" FontSize="15" FontWeight="Bold"
-                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
-
-                    <Grid Grid.Row="1" DataContext="{Binding EditingType}" VerticalAlignment="Top">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <TextBlock Grid.Row="0" Text="Наименование" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                        <TextBox Grid.Row="1" Style="{StaticResource SearchBox}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
-                    </Grid>
-
-                    <Grid Grid.Row="2" Margin="0,12,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="6"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        
-                        <Button Grid.Column="0" Style="{StaticResource PrimaryBtn}" Content="Сохранить" Click="SaveType"/>
-                        <Button Grid.Column="2" Style="{StaticResource WhiteBtn}" Content="Удалить" Click="DeleteType"/>
-                    </Grid>
-                </Grid>
-            </Border>
-        </Grid>
+        <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="3">
+            <DataGrid x:Name="TypesDataGrid" Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilteredTypes}" SelectedItem="{Binding SelectedType}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Наименование типа" Binding="{Binding Name}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
     </Grid>
 </Page>
