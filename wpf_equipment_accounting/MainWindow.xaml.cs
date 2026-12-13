@@ -20,27 +20,13 @@ namespace wpf_equipment_accounting
         public MainWindow()
         {
             InitializeComponent();
-            frame.Navigate(new EquipmentPage());
         }
 
-        private void NavEquipment(object sender, RoutedEventArgs e)
+        private void Login(object sender, RoutedEventArgs e)
         {
-            frame.Navigate(new EquipmentPage());
-        }
-
-        private void NavMovements(object sender, RoutedEventArgs e)
-        {
-            frame.Navigate(new MovementsPage());
-        }
-
-        private void NavTypes(object sender, RoutedEventArgs e)
-        {
-            frame.Navigate(new EquipmentTypesPage());
-        }
-
-        private void NavAudit(object sender, RoutedEventArgs e)
-        {
-            frame.Navigate(new AuditLogsPage());
+            MainMenu menu = new MainMenu();
+            menu.Show();
+            this.Close();
         }
     }
 }
