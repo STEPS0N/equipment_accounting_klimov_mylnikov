@@ -30,7 +30,10 @@ namespace api_equipment_accounting.Controllers
             {
                 using HttpClient client = new HttpClient();
 
-                var jsonBody = JsonSerializer.Serialize(new { login = request.Login, password = request.Password });
+                var jsonBody = JsonSerializer.Serialize(new
+                {
+                    login = request.Login, password = request.Password
+                });
                 var content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
 
                 using HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Post, _externalUrl);
