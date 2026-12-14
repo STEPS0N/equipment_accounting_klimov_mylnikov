@@ -183,6 +183,21 @@ namespace api_equipment_accounting.Controllers
             dbContext.Equipment.Add(equipment);
             await dbContext.SaveChangesAsync();
 
+            if (dto.CurrentRoomId.HasValue || dto.CurrentMolId.HasValue)
+            {
+                dbContext.EquipmentMovements.Add(new EquipmentMovement
+                {
+                    EquipmentId = equipment.Id,
+                    OldRoomId = null,
+                    NewRoomId = dto.CurrentRoomId,
+                    OldMolId = null,
+                    NewMolId = dto.CurrentMolId,
+                    Basis = "Первичное закрепление при создании",
+                    MovedAt = DateTime.UtcNow
+                });
+                await dbContext.SaveChangesAsync();
+            }
+
             dbContext.AuditLogs.Add(new AuditLog
             {
                 Action = "CREATE_EQUIPMENT",
@@ -249,16 +264,33 @@ namespace api_equipment_accounting.Controllers
                 return BadRequest(new { message = "Указанный тип оборудования не найден в справочнике." });
             }
 
+            int? oldRoomId = equipment.CurrentRoomId;
+            int? oldMolId = equipment.CurrentMolId;
+
             equipment.Name = dto.Name.Trim();
             equipment.EquipmentTypeId = dto.EquipmentTypeId;
             equipment.Characteristics = dto.Characteristics;
-            equipment.CurrentRoomId = dto.CurrentRoomId;
-            equipment.CurrentMolId = dto.CurrentMolId;
             equipment.CommissionedAt = dto.CommissionedAt;
             equipment.ImageUrl = dto.ImageUrl;
             equipment.ImageSource = dto.ImageSource;
             equipment.Comment = dto.Comment;
+            equipment.CurrentRoomId = dto.CurrentRoomId;
+            equipment.CurrentMolId = dto.CurrentMolId;
             equipment.UpdatedAt = DateTime.UtcNow;
+
+            if (oldRoomId != dto.CurrentRoomId || oldMolId != dto.CurrentMolId)
+            {
+                dbContext.EquipmentMovements.Add(new EquipmentMovement
+                {
+                    EquipmentId = equipment.Id,
+                    OldRoomId = oldRoomId,
+                    NewRoomId = dto.CurrentRoomId,
+                    OldMolId = oldMolId,
+                    NewMolId = dto.CurrentMolId,
+                    Basis = "Изменение через карточку оборудования",
+                    MovedAt = DateTime.UtcNow
+                });
+            }
 
             await dbContext.SaveChangesAsync();
 
