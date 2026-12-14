@@ -11,7 +11,7 @@ namespace api_equipment_accounting.Controllers
     [SwaggerTag("Авторизация")]
     public class AuthController : ControllerBase
     {
-        private readonly string _externalUrl = "http:///api/integration/employee";
+        private readonly string _externalUrl = "http://10.111.66.23:5000/api/integration/employee";
 
         /// <summary>
         /// Вход в систему через внешний сервис

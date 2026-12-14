@@ -30,8 +30,8 @@ namespace api_equipment_accounting.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> CreateMovement(MovementCreateDto dto)
         {
-            var equipmentExists = await dbContext.Equipment.AnyAsync(e => e.Id == dto.EquipmentId);
-            if (!equipmentExists)
+            var equipment = await dbContext.Equipment.FirstOrDefaultAsync(e => e.Id == dto.EquipmentId);
+            if (equipment == null)
             {
                 return BadRequest(new { message = "Оборудование с таким ID не найдено." });
             }
@@ -41,23 +41,22 @@ namespace api_equipment_accounting.Controllers
                 return BadRequest(new { message = "Необходимо указать новую аудиторию или нового МОЛ." });
             }
 
-            var lastMove = await dbContext.EquipmentMovements
-                .Where(m => m.EquipmentId == dto.EquipmentId)
-                .OrderByDescending(m => m.MovedAt)
-                .FirstOrDefaultAsync();
-
             var movement = new EquipmentMovement
             {
-                EquipmentId = dto.EquipmentId,
+                EquipmentId = equipment.Id,
+                OldRoomId = equipment.CurrentRoomId,
                 NewRoomId = dto.NewRoomId,
+                OldMolId = equipment.CurrentMolId,
                 NewMolId = dto.NewMolId,
                 Basis = dto.Basis,
-                MovedAt = DateTime.UtcNow,
-                OldRoomId = lastMove?.NewRoomId,
-                OldMolId = lastMove?.NewMolId
+                MovedAt = DateTime.UtcNow
             };
-
             dbContext.EquipmentMovements.Add(movement);
+
+            equipment.CurrentRoomId = dto.NewRoomId;
+            equipment.CurrentMolId = dto.NewMolId;
+            equipment.UpdatedAt = DateTime.UtcNow;
+
             await dbContext.SaveChangesAsync();
 
             dbContext.AuditLogs.Add(new AuditLog
@@ -65,6 +64,7 @@ namespace api_equipment_accounting.Controllers
                 Action = "MOVE_EQUIPMENT",
                 EntityType = "Equipment",
                 EntityId = dto.EquipmentId,
+                UserId = dto.UserId,
                 Details = $"Оборудование перемещено. Новая аудитория ID: {dto.NewRoomId}, Новый МОЛ ID: {dto.NewMolId}. Основание: {dto.Basis}",
                 CreatedAt = DateTime.UtcNow
             });

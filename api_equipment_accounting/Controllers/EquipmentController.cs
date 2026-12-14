@@ -47,6 +47,8 @@ namespace api_equipment_accounting.Controllers
                 InventoryNumber = e.InventoryNumber,
                 EquipmentTypeName = e.EquipmentType?.Name,
                 Characteristics = e.Characteristics,
+                CurrentRoomId = e.CurrentRoomId,
+                CurrentMolId = e.CurrentMolId,
                 CommissionedAt = e.CommissionedAt,
                 Status = e.Status.ToString(),
                 ImageUrl = e.ImageUrl,
@@ -83,6 +85,8 @@ namespace api_equipment_accounting.Controllers
                 InventoryNumber = equipment.InventoryNumber,
                 EquipmentTypeName = equipment.EquipmentType?.Name,
                 Characteristics = equipment.Characteristics,
+                CurrentRoomId = equipment.CurrentRoomId,
+                CurrentMolId = equipment.CurrentMolId,
                 CommissionedAt = equipment.CommissionedAt,
                 Status = equipment.Status.ToString(),
                 ImageUrl = equipment.ImageUrl,
@@ -115,6 +119,8 @@ namespace api_equipment_accounting.Controllers
                 InventoryNumber = eq.InventoryNumber,
                 EquipmentTypeName = eq.EquipmentType?.Name,
                 Characteristics = eq.Characteristics,
+                CurrentRoomId = eq.CurrentRoomId,
+                CurrentMolId = eq.CurrentMolId,
                 CommissionedAt = eq.CommissionedAt,
                 Status = eq.Status.ToString(),
                 ImageUrl = eq.ImageUrl,
@@ -166,6 +172,8 @@ namespace api_equipment_accounting.Controllers
                 InventoryNumber = dto.InventoryNumber,
                 EquipmentTypeId = dto.EquipmentTypeId,
                 Characteristics = dto.Characteristics,
+                CurrentRoomId = dto.CurrentRoomId,
+                CurrentMolId = dto.CurrentMolId,
                 CommissionedAt = dto.CommissionedAt,
                 ImageUrl = dto.ImageUrl,
                 ImageSource = dto.ImageSource,
@@ -180,6 +188,7 @@ namespace api_equipment_accounting.Controllers
                 Action = "CREATE_EQUIPMENT",
                 EntityType = "Equipment",
                 EntityId = equipment.Id,
+                UserId = dto.UserId,
                 Details = $"Добавлено оборудование: {equipment.Name} (Инв: {equipment.InventoryNumber})",
                 CreatedAt = DateTime.UtcNow
             });
@@ -192,6 +201,8 @@ namespace api_equipment_accounting.Controllers
                 InventoryNumber = equipment.InventoryNumber,
                 EquipmentTypeName = equipment.EquipmentType?.Name,
                 Characteristics = equipment.Characteristics,
+                CurrentRoomId = equipment.CurrentRoomId,
+                CurrentMolId = equipment.CurrentMolId,
                 CommissionedAt = equipment.CommissionedAt,
                 Status = equipment.Status.ToString(),
                 ImageUrl = equipment.ImageUrl,
@@ -241,6 +252,8 @@ namespace api_equipment_accounting.Controllers
             equipment.Name = dto.Name.Trim();
             equipment.EquipmentTypeId = dto.EquipmentTypeId;
             equipment.Characteristics = dto.Characteristics;
+            equipment.CurrentRoomId = dto.CurrentRoomId;
+            equipment.CurrentMolId = dto.CurrentMolId;
             equipment.CommissionedAt = dto.CommissionedAt;
             equipment.ImageUrl = dto.ImageUrl;
             equipment.ImageSource = dto.ImageSource;
@@ -254,6 +267,7 @@ namespace api_equipment_accounting.Controllers
                 Action = "UPDATE_EQUIPMENT",
                 EntityType = "Equipment",
                 EntityId = equipment.Id,
+                UserId = dto.UserId,
                 Details = $"Обновлены данные оборудования: {equipment.Name}",
                 CreatedAt = DateTime.UtcNow
             });
@@ -266,6 +280,8 @@ namespace api_equipment_accounting.Controllers
                 InventoryNumber = equipment.InventoryNumber,
                 EquipmentTypeName = equipment.EquipmentType?.Name,
                 Characteristics = equipment.Characteristics,
+                CurrentRoomId = equipment.CurrentRoomId,
+                CurrentMolId = equipment.CurrentMolId,
                 CommissionedAt = equipment.CommissionedAt,
                 Status = equipment.Status.ToString(),
                 ImageUrl = equipment.ImageUrl,

@@ -40,6 +40,9 @@ namespace api_equipment_accounting.DbConfig
                  .HasConversion<string>()
                  .HasMaxLength(20);
 
+                e.Property(x => x.CurrentRoomId).HasColumnName("current_room_id");
+                e.Property(x => x.CurrentMolId).HasColumnName("current_mol_id");
+
                 e.Property(x => x.Characteristics).HasColumnName("characteristics");
                 e.Property(x => x.CommissionedAt).HasColumnName("commissioned_at");
 
@@ -53,6 +56,8 @@ namespace api_equipment_accounting.DbConfig
                 e.Property(x => x.UpdatedAt).HasColumnName("updated_at");
 
                 e.HasIndex(x => x.InventoryNumber).IsUnique();
+                e.HasIndex(x => x.CurrentRoomId);
+                e.HasIndex(x => x.CurrentMolId);
 
                 e.HasOne(x => x.EquipmentType)
                  .WithMany(t => t.Equipment)

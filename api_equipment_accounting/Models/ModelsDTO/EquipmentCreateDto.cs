@@ -2,10 +2,13 @@
 {
     public class EquipmentCreateDto
     {
+        public int? UserId { get; set; }
         public string Name { get; set; } = null!;
         public string InventoryNumber { get; set; } = null!;
         public int? EquipmentTypeId { get; set; }
         public string? Characteristics { get; set; }
+        public int? CurrentRoomId { get; set; }
+        public int? CurrentMolId { get; set; }
         public DateOnly? CommissionedAt { get; set; }
         public string? ImageUrl { get; set; }
         public ImageSource ImageSource { get; set; } = ImageSource.None;
@@ -20,6 +23,8 @@
         public string InventoryNumber { get; set; } = null!;
         public string? EquipmentTypeName { get; set; }
         public string? Characteristics { get; set; }
+        public int? CurrentRoomId { get; set; }
+        public int? CurrentMolId { get; set; }
         public DateOnly? CommissionedAt { get; set; }
         public string Status { get; set; } = null!;
         public string? ImageUrl { get; set; }
