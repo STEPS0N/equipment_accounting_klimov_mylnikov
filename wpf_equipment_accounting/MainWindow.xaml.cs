@@ -24,6 +24,8 @@ namespace wpf_equipment_accounting
 
         private void Login(object sender, RoutedEventArgs e)
         {
+            Application.Current.Properties["CurrentUserId"] = 2;
+
             MainMenu menu = new MainMenu();
             menu.Show();
             this.Close();
