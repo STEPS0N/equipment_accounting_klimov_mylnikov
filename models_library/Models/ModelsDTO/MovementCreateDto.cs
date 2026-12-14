@@ -1,14 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace models_library.Models.ModelsDTO
+﻿namespace api_equipment_accounting.Models.ModelsDTO
 {
     public class MovementCreateDto
     {
         public int EquipmentId { get; set; }
+        public int? UserId { get; set; }
         public int? NewRoomId { get; set; }
         public int? NewMolId { get; set; }
         public string? Basis { get; set; }
