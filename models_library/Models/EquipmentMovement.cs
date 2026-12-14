@@ -17,7 +17,6 @@ namespace models_library.Models
         public string? Basis { get; set; }
         public DateTime MovedAt { get; set; }
 
-
         public Equipment Equipment { get; set; } = null!;
     }
 }

@@ -107,9 +107,13 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="ID аудитории" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                            <TextBox Grid.Row="1" Style="{StaticResource SearchBox}" Text="{Binding CurrentRoomId, UpdateSourceTrigger=PropertyChanged}" 
-                                     ToolTip="Числовой ID аудитории (можно оставить пустым)"/>
+                            <TextBlock Grid.Row="0" Text="Текущая аудитория" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                            <ComboBox Grid.Row="1" Height="34" Style="{StaticResource CompactCombo}" 
+                  ItemsSource="{Binding Rooms}" 
+                  SelectedValue="{Binding CurrentRoomId}" 
+                  SelectedValuePath="Id" 
+                  DisplayMemberPath="Name" 
+                  ToolTip="Выберите аудиторию из списка"/>
                         </Grid>
 
                         <Grid Grid.Column="2">
@@ -117,9 +121,13 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="ID МОЛ" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                            <TextBox Grid.Row="1" Style="{StaticResource SearchBox}" Text="{Binding CurrentMolId, UpdateSourceTrigger=PropertyChanged}" 
-                                     ToolTip="Числовой ID материально ответственного лица"/>
+                            <TextBlock Grid.Row="0" Text="Текущий МОЛ" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                            <ComboBox Grid.Row="1" Height="34" Style="{StaticResource CompactCombo}" 
+                  ItemsSource="{Binding ResponsiblePersons}" 
+                  SelectedValue="{Binding CurrentMolId}" 
+                  SelectedValuePath="Id" 
+                  DisplayMemberPath="FullName" 
+                  ToolTip="Выберите сотрудника из списка"/>
                         </Grid>
                     </Grid>
 

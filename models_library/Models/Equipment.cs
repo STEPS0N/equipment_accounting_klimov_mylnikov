@@ -9,6 +9,8 @@
         public string? ImageUrl { get; set; }
         public ImageSource ImageSource { get; set; } = ImageSource.None;
         public string? Characteristics { get; set; }
+        public int? CurrentRoomId { get; set; }
+        public int? CurrentMolId { get; set; }
         public DateOnly? CommissionedAt { get; set; }
         public EquipmentStatus Status { get; set; } = EquipmentStatus.InUse;
         public string? Comment { get; set; }
