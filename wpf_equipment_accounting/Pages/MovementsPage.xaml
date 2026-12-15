@@ -52,8 +52,11 @@
                         </DataGridTemplateColumn>
 
                         <DataGridTextColumn Header="Оборудование" Binding="{Binding EquipmentName}" Width="*"/>
-                        <DataGridTextColumn Header="Откуда / От кого" Binding="{Binding FromSummary}" Width="155"/>
-                        <DataGridTextColumn Header="Куда / Кому" Binding="{Binding ToSummary}" Width="155"/>
+                        <DataGridTextColumn Header="Было (ауд.)" Binding="{Binding OldRoomId}" Width="100"/>
+                        <DataGridTextColumn Header="Стало (ауд.)" Binding="{Binding NewRoomId}" Width="100"/>
+                        <DataGridTextColumn Header="Было (МОЛ)" Binding="{Binding OldMolId}" Width="100"/>
+                        <DataGridTextColumn Header="Стало (МОЛ)" Binding="{Binding NewMolId}" Width="100"/>
+                        <DataGridTextColumn Header="Основание" Binding="{Binding Basis}" Width="140"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>

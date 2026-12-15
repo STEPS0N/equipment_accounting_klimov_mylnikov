@@ -159,7 +159,13 @@ namespace wpf_equipment_accounting.Pages
 
         private void ShowQr(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new QrCodePage());
+            if (SelectedEquipment == null)
+            {
+                MessageBox.Show("Выберите оборудование из таблицы!");
+                return;
+            }
+
+            NavigationService.Navigate(new QrCodePage(SelectedEquipment));
         }
     }
 }

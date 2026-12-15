@@ -17,7 +17,7 @@ namespace wpf_equipment_accounting.Classes.Context
         public static async Task<AuthResult?> Login(string login, string password)
         {
             using var client = new HttpClient();
-            using var response = await client.PostAsJsonAsync(url + "Auth/login", new { login, password });
+            using var response = await client.PostAsJsonAsync(url + "Authorisation/Login", new { login, password });
 
             if (!response.IsSuccessStatusCode)
             {

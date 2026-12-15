@@ -12,6 +12,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using models_library.Models.ModelsDTO;
+using QRCoder;
+using QRCoder.Xaml;
 
 namespace wpf_equipment_accounting.Pages
 {
@@ -20,9 +23,36 @@ namespace wpf_equipment_accounting.Pages
     /// </summary>
     public partial class QrCodePage : Page
     {
+        public string? InventoryNumber;
+        public string? Name;
+        public ImageSource? QrCodeImage;
+
         public QrCodePage()
         {
             InitializeComponent();
+            DataContext = this;
+        }
+
+        public QrCodePage(EquipmentReadDto equipment) : this()
+        {
+            InventoryNumber = equipment.InventoryNumber;
+            Name = equipment.Name;
+            GenerateQr(equipment.InventoryNumber);
+        }
+
+        private void GenerateQr(string inventoryNumber)
+        {
+            try
+            {
+                using var qrGenerator = new QRCodeGenerator();
+                using var qrCodeData = qrGenerator.CreateQrCode(inventoryNumber, QRCodeGenerator.ECCLevel.Q);
+                using var qrCode = new XamlQRCode(qrCodeData);
+                QrCodeImage = qrCode.GetGraphic(20);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка генерации QR", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void Back(object sender, RoutedEventArgs e)

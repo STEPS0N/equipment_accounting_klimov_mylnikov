@@ -1,20 +1,11 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 using models_library.Models.ModelsDTO;
 using wpf_equipment_accounting.Classes.Context;
+using static wpf_equipment_accounting.Classes.Context.GetRoomsUsersContext;
 
 namespace wpf_equipment_accounting.Pages
 {
@@ -31,11 +22,11 @@ namespace wpf_equipment_accounting.Pages
         public ObservableCollection<EquipmentReadDto> AvailableEquipment = new ObservableCollection<EquipmentReadDto>();
         public EquipmentReadDto? NewMovementEquipment;
 
-        public ObservableCollection<RoomStub> Rooms = new ObservableCollection<RoomStub>();
-        public ObservableCollection<PersonStub> ResponsiblePersons = new ObservableCollection<PersonStub>();
+        public ObservableCollection<RoomDto> Rooms = new ObservableCollection<RoomDto>();
+        public ObservableCollection<EmployeeDto> ResponsiblePersons = new ObservableCollection<EmployeeDto>();
 
-        public RoomStub? TargetRoom;
-        public PersonStub? TargetPerson;
+        public RoomDto? TargetRoom;
+        public EmployeeDto? TargetPerson;
         public string? MovementComment;
 
         public MovementsPage()
@@ -52,24 +43,91 @@ namespace wpf_equipment_accounting.Pages
 
         private async Task LoadDataAsync()
         {
-            
+            try
+            {
+                var rooms = await ExternalContext.GetRooms();
+                Rooms.Clear();
+                if (rooms != null)
+                {
+                    foreach (var r in rooms)
+                        Rooms.Add(r);
+                }
+
+                var employees = await ExternalContext.GetEmployees();
+
+                ResponsiblePersons.Clear();
+
+                if (employees != null)
+                {
+                    foreach (var emp in employees)
+                        ResponsiblePersons.Add(emp);
+                }
+
+                if (PreselectedEquipment != null)
+                {
+                    AvailableEquipment.Clear();
+                    AvailableEquipment.Add(PreselectedEquipment);
+                    NewMovementEquipment = PreselectedEquipment;
+
+                    var history = await MovementContext.GetHistory(PreselectedEquipment.Id);
+
+                    FilteredMovements.Clear();
+
+                    if (history != null)
+                    {
+                        foreach (var m in history)
+                            FilteredMovements.Add(m);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка загрузки данных", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
-        private void ConfirmMovement(object sender, RoutedEventArgs e)
+        private async void ConfirmMovement(object sender, RoutedEventArgs e)
         {
+            if (NewMovementEquipment == null)
+            {
+                MessageBox.Show("Выберите оборудование!");
+                return;
+            }
 
+            if (TargetRoom == null && TargetPerson == null)
+            {
+                MessageBox.Show("Выберите новую аудиторию или нового МОЛ!");
+                return;
+            }
+
+            try
+            {
+                var dto = new MovementCreateDto
+                {
+                    EquipmentId = NewMovementEquipment.Id,
+                    NewRoomId = TargetRoom?.Id,
+                    NewMolId = TargetPerson?.Id,
+                    Basis = MovementComment,
+                    UserId = Application.Current.Properties["CurrentUserId"] is int id ? id : (int?)null
+                };
+
+                await MovementContext.Add(dto);
+                MessageBox.Show("Перемещение зафиксировано!");
+
+                var history = await MovementContext.GetHistory(NewMovementEquipment.Id);
+
+                FilteredMovements.Clear();
+
+                if (history != null)
+                {
+                    foreach (var m in history)
+                        FilteredMovements.Add(m);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка перемещения", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
-    }
-
-    public class RoomStub
-    {
-        public int Id { get; set; }
-        public string Name { get; set; } = "";
-    }
-
-    public class PersonStub
-    {
-        public int Id { get; set; }
-        public string FullName { get; set; } = "";
     }
 }
