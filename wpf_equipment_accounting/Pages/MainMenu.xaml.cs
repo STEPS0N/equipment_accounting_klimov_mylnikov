@@ -23,6 +23,11 @@ namespace wpf_equipment_accounting.Pages
         {
             InitializeComponent();
             frame.Navigate(new EquipmentPage());
+
+            DataContext = new
+            {
+                CurrentUserName = Application.Current.Properties["CurrentUserName"]?.ToString() ?? "Пользователь"
+            };
         }
 
         private void NavEquipment(object sender, RoutedEventArgs e)

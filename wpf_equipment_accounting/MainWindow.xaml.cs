@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using wpf_equipment_accounting.Classes.Context;
 using wpf_equipment_accounting.Pages;
 
 namespace wpf_equipment_accounting
@@ -22,13 +23,23 @@ namespace wpf_equipment_accounting
             InitializeComponent();
         }
 
-        private void Login(object sender, RoutedEventArgs e)
+        private async void Login(object sender, RoutedEventArgs e)
         {
-            Application.Current.Properties["CurrentUserId"] = 2;
+            try
+            {
+                var result = await AuthContext.Login(tbLogin.Text, tbPassword.Password);
 
-            MainMenu menu = new MainMenu();
-            menu.Show();
-            this.Close();
+                Application.Current.Properties["CurrentUserId"] = result.UserId;
+                Application.Current.Properties["CurrentUserName"] = result.FullName;
+
+                MainMenu menu = new MainMenu();
+                menu.Show();
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка авторизации", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }
