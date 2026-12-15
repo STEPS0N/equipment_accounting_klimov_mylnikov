@@ -1,4 +1,4 @@
-﻿using api_equipment_accounting.Models;
+﻿using models_library.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace api_equipment_accounting.DbConfig

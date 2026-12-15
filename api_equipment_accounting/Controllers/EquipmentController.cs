@@ -1,10 +1,10 @@
 ﻿using System.Text.RegularExpressions;
 using api_equipment_accounting.DbConfig;
-using api_equipment_accounting.Models;
-using api_equipment_accounting.Models.ModelsDTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Annotations;
+using models_library.Models.ModelsDTO;
+using models_library.Models;
 
 namespace api_equipment_accounting.Controllers
 {

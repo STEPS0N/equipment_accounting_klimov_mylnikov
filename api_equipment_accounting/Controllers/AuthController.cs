@@ -2,7 +2,7 @@
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
-using api_equipment_accounting.Models;
+using models_library.Models;
 
 namespace api_equipment_accounting.Controllers
 {

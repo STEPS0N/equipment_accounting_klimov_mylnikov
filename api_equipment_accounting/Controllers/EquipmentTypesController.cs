@@ -1,9 +1,9 @@
 ﻿using api_equipment_accounting.DbConfig;
-using api_equipment_accounting.Models.ModelsDTO;
-using api_equipment_accounting.Models;
+using models_library.Models;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using Microsoft.EntityFrameworkCore;
+using models_library.Models.ModelsDTO;
 
 namespace api_equipment_accounting.Controllers
 {

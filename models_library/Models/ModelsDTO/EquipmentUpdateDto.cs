@@ -1,5 +1,4 @@
-﻿namespace api_equipment_accounting.Models.ModelsDTO
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,7 +11,6 @@ namespace models_library.Models.ModelsDTO
         public int? UserId { get; set; }
         public string Name { get; set; } = null!;
         public int? EquipmentTypeId { get; set; }
-        public int? UserId { get; set; }
         public string? Characteristics { get; set; }
         public int? CurrentRoomId { get; set; }
         public int? CurrentMolId { get; set; }
