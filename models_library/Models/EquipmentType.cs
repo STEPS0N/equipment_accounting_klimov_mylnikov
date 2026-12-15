@@ -1,4 +1,5 @@
-﻿using System;
+﻿namespace api_equipment_accounting.Models
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;

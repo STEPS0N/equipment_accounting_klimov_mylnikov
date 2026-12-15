@@ -1,4 +1,5 @@
-﻿namespace models_library.Models
+﻿namespace api_equipment_accounting.Models
+namespace models_library.Models
 {
     public class AuditLog
     {

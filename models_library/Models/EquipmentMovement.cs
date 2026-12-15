@@ -1,4 +1,5 @@
-﻿using System;
+﻿namespace api_equipment_accounting.Models
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,6 +17,7 @@ namespace models_library.Models
         public int? NewMolId { get; set; }
         public string? Basis { get; set; }
         public DateTime MovedAt { get; set; }
+
 
         public Equipment Equipment { get; set; } = null!;
     }
