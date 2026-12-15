@@ -135,7 +135,7 @@ namespace api_equipment_accounting.Controllers
         /// </summary>
         /// <response code="201">Успешно. Оборудование добавлено в реестр.</response>
         /// <response code="400">Ошибка.</response>
-        [HttpPost("AddEquipment")]
+        [HttpPost("Add")]
         [SwaggerOperation(Summary = "Создать новое оборудование")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -233,7 +233,7 @@ namespace api_equipment_accounting.Controllers
         /// <response code="200">Успешно. Данные обновлены.</response>
         /// <response code="400">Ошибка. Неверные данные.</response>
         /// <response code="404">Ошибка. Оборудование не найдено.</response>
-        [HttpPut("{id}")]
+        [HttpPut("Update/{id}")]
         [SwaggerOperation(Summary = "Обновить данные оборудования по ID")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -328,7 +328,7 @@ namespace api_equipment_accounting.Controllers
         /// </summary>
         /// <response code="200">Успешно.</response>
         /// <response code="404">Не найдено. Заданное оборудования по текущему ID не найдено.</response>
-        [HttpDelete("{id}")]
+        [HttpDelete("Delete/{id}")]
         [SwaggerOperation(Summary = "Удалить оборудование по ID")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]

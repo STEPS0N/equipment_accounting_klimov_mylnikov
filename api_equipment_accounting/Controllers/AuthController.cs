@@ -29,7 +29,7 @@ namespace api_equipment_accounting.Controllers
         /// <summary>
         /// Вход в систему через внешний API
         /// </summary>
-        [HttpPost("login")]
+        [HttpPost("Login")]
         [SwaggerOperation(Summary = "Авторизация сотрудника")]
         public async Task<IActionResult> Login(LoginRequest request)
         {
