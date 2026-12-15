@@ -25,6 +25,7 @@ namespace models_library.Models.ModelsDTO
     public class EquipmentReadDto
     {
         public int Id { get; set; }
+        public int? UserId { get; set; }
         public string Name { get; set; } = null!;
         public string InventoryNumber { get; set; } = null!;
         public string? EquipmentTypeName { get; set; }

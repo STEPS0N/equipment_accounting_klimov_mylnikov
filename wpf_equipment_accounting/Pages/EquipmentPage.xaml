@@ -49,12 +49,12 @@
             </Grid.ColumnDefinitions>
 
             <TextBox Grid.Column="0" Style="{StaticResource SearchBox}" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
-                     ToolTip="Наименование или инвентарный номер"/>
+                     ToolTip="Наименование или инвентарный номер" x:Name="search"/>
 
             <ComboBox Grid.Column="2" Style="{StaticResource CompactCombo}" ItemsSource="{Binding EquipmentTypes}"
-                      SelectedItem="{Binding SelectedType}" DisplayMemberPath="Name"/>
+                      SelectedItem="{Binding SelectedType}" DisplayMemberPath="Name" x:Name="TypeCombo"/>
 
-            <ComboBox Grid.Column="4" Style="{StaticResource CompactCombo}" SelectedValuePath="Tag" SelectedValue="{Binding SelectedStatus}">
+            <ComboBox Grid.Column="4" Style="{StaticResource CompactCombo}" SelectedValuePath="Tag" SelectedValue="{Binding SelectedStatus}" x:Name="StatusCombo">
                 <ComboBoxItem Content="Все статусы" Tag="ALL" IsSelected="True"/>
                 <ComboBoxItem Content="В эксплуатации" Tag="InUse"/>
                 <ComboBoxItem Content="Резерв" Tag="Reserve"/>

@@ -63,7 +63,7 @@ namespace wpf_equipment_accounting.Classes.Context
             }
         }
 
-        public static async Task<bool> Update(int id, EquipmentCreateDto dto)
+        public static async Task<bool> Update(int id, EquipmentUpdateDto dto)
         {
             using (HttpClient client = new HttpClient())
             {
