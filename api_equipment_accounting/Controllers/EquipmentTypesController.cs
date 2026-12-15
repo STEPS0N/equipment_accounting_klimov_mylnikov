@@ -9,7 +9,7 @@ namespace api_equipment_accounting.Controllers
 {
     [Route("api/EquipmentType")]
     [ApiController]
-    [SwaggerTag("Справочник категорий и типов техники (проекторы, ноутбуки и т.д.)")]
+    [SwaggerTag("Справочник категорий и типов техники (бесперебойники, компьютеры и т.д.)")]
     public class EquipmentTypesController : ControllerBase
     {
         private readonly AppDbContext dbContext;
@@ -78,7 +78,7 @@ namespace api_equipment_accounting.Controllers
         /// </summary>
         /// <response code="201">Успешно.</response>
         /// <response code="400">Ошибка.</response>
-        [HttpPost]
+        [HttpPost("Add")]
         [SwaggerOperation(Summary = "Создать новый тип оборудования")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -128,7 +128,7 @@ namespace api_equipment_accounting.Controllers
         /// <response code="200">Успешно.</response>
         /// <response code="400">Ошибка.</response>
         /// <response code="404">Не найдено. Заданный тип оборудования по текущему ID не найден.</response>
-        [HttpPut("{id}")]
+        [HttpPut("Update/{id}")]
         [SwaggerOperation(Summary = "Обновить тип оборудования по ID")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -175,7 +175,7 @@ namespace api_equipment_accounting.Controllers
         /// <response code="200">Успешно.</response>
         /// <response code="400">Ошибка.</response>
         /// <response code="404">Не найдено. Заданный тип оборудования по текущему ID не найден.</response>
-        [HttpDelete("{id}")]
+        [HttpDelete("Delete/{id}")]
         [SwaggerOperation(Summary = "Удалить тип оборудования по ID")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
