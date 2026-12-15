@@ -77,6 +77,75 @@ namespace api_equipment_accounting.Controllers
             }
         }
 
+        /// <summary>
+        /// Получить список сотрудников (МОЛ) из внешнего API
+        /// </summary>
+        [HttpGet("Employees")]
+        [SwaggerOperation(Summary = "Список сотрудников")]
+        public async Task<IActionResult> GetEmployees()
+        {
+            var client = _httpFactory.CreateClient("ExternalAuth");
+            var endpoint = _config["ExternalAuth:EmployeesEndpoint"] ?? "/api/integration/employees";
+
+            try
+            {
+                using var response = await client.GetAsync(endpoint);
+
+                if (!response.IsSuccessStatusCode)
+                    return StatusCode((int)response.StatusCode, "Ошибка внешнего API при получении сотрудников.");
+
+                var body = await response.Content.ReadAsStringAsync();
+                return Content(body, "application/json");
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "Внешний API недоступен.");
+            }
+        }
+
+        /// <summary>
+        /// Получить список аудиторий из внешнего API
+        /// </summary>
+        [HttpGet("Rooms")]
+        [SwaggerOperation(Summary = "Список аудиторий")]
+        public async Task<IActionResult> GetRooms()
+        {
+            var client = _httpFactory.CreateClient("ExternalAuth");
+            var endpoint = _config["ExternalAuth:RoomsEndpoint"] ?? "/api/Rooms";
+
+            try
+            {
+                using var response = await client.GetAsync(endpoint);
+
+                if (!response.IsSuccessStatusCode)
+                    return StatusCode((int)response.StatusCode, "Ошибка внешнего API при получении аудиторий.");
+
+                using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+                if (doc.RootElement.ValueKind != JsonValueKind.Array)
+                    return StatusCode(StatusCodes.Status502BadGateway, "Некорректный ответ внешнего API.");
+
+                var result = new List<object>();
+
+                foreach (var el in doc.RootElement.EnumerateArray())
+                {
+                    var id = ReadField(el, "id");
+                    var number = ReadField(el, "number", "name");
+
+                    result.Add(new
+                    {
+                        id = int.TryParse(id, out var parsedId) ? parsedId : 0,
+                        name = number
+                    });
+                }
+
+                return Ok(result);
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "Внешний API недоступен.");
+            }
+        }
+
         private static string? ReadField(JsonElement element, params string[] names)
         {
             foreach (var name in names)
