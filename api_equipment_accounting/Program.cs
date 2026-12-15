@@ -32,6 +32,11 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddHttpClient("ExternalAuth", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ExternalAuth:BaseUrl"]!);
+});
+
 var app = builder.Build();
 
 app.UseSwagger();

@@ -11,48 +11,80 @@ namespace api_equipment_accounting.Controllers
     [SwaggerTag("Авторизация")]
     public class AuthController : ControllerBase
     {
-        private readonly string _externalUrl = "http://10.111.66.23:5000/api/integration/employee";
+        private readonly IConfiguration _config;
+        private readonly IHttpClientFactory _httpFactory;
+
+        public AuthController(IConfiguration config, IHttpClientFactory httpFactory)
+        {
+            _config = config;
+            _httpFactory = httpFactory;
+        }
+
+        public class LoginRequest
+        {
+            public string Login { get; set; } = null!;
+            public string Password { get; set; } = null!;
+        }
 
         /// <summary>
-        /// Вход в систему через внешний сервис
+        /// Вход в систему через внешний API
         /// </summary>
-        /// <response code="200">Успешно.</response>
-        /// <response code="401">Неверный логин или пароль.</response>
-        /// <response code="500">Ошибка сервера.</response>
         [HttpPost("login")]
-        [SwaggerOperation(Summary = "Авторизация")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [SwaggerOperation(Summary = "Авторизация сотрудника")]
         public async Task<IActionResult> Login(LoginRequest request)
         {
+            if (string.IsNullOrWhiteSpace(request.Login) || string.IsNullOrWhiteSpace(request.Password))
+                return BadRequest(new { message = "Логин и пароль обязательны." });
+
+            var client = _httpFactory.CreateClient("ExternalAuth");
+            var endpoint = _config["ExternalAuth:EmployeeEndpoint"] ?? "/api/integration/employee";
+
             try
             {
-                using HttpClient client = new HttpClient();
-
-                var jsonBody = JsonSerializer.Serialize(new
+                using var response = await client.PostAsJsonAsync(endpoint, new
                 {
-                    login = request.Login, password = request.Password
+                    login = request.Login,
+                    password = request.Password
                 });
-                var content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
 
-                using HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Post, _externalUrl);
-                httpRequest.Content = content;
+                if (!response.IsSuccessStatusCode)
+                    return Unauthorized(new { message = "Неверный логин или пароль." });
 
-                var response = await client.SendAsync(httpRequest);
+                using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+                var root = doc.RootElement;
 
-                if (response.IsSuccessStatusCode)
+                var userId = ReadField(root, "userId", "id");
+                var employeeId = ReadField(root, "employeeId", "employee_id");
+                var login = ReadField(root, "login");
+                var fullName = ReadField(root, "fullName", "full_name");
+                var position = ReadField(root, "position");
+
+                if (string.IsNullOrWhiteSpace(userId))
+                    return StatusCode(StatusCodes.Status502BadGateway, "Некорректный ответ внешнего API.");
+
+                return Ok(new
                 {
-                    string result = await response.Content.ReadAsStringAsync();
-                    return Content(result, "application/json");
-                }
-
-                return Unauthorized(new { message = "Неверный логин или пароль" });
+                    userId = int.TryParse(userId, out var parsed) ? parsed : 0,
+                    employeeId,
+                    login,
+                    fullName,
+                    position
+                });
             }
-            catch (Exception ex)
+            catch (HttpRequestException)
             {
-                return StatusCode(500, new { message = "Ошибка подключения к сервису авторизации: " + ex.Message });
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "Внешний API недоступен.");
             }
+        }
+
+        private static string? ReadField(JsonElement element, params string[] names)
+        {
+            foreach (var name in names)
+            {
+                if (element.TryGetProperty(name, out var prop) && prop.ValueKind != JsonValueKind.Null)
+                    return prop.ValueKind == JsonValueKind.String ? prop.GetString() : prop.ToString();
+            }
+            return null;
         }
     }
 }
