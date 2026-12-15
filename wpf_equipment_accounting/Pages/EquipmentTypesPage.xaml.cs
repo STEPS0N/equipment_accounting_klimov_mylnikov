@@ -41,6 +41,7 @@ namespace wpf_equipment_accounting.Pages
             {
                 var types = await EquipmentTypeContext.Get();
                 AllTypes = types ?? new List<EquipmentTypeReadDto>();
+                ApplyFilter(search.Text);
             }
             catch (Exception ex)
             {

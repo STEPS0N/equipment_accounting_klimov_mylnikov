@@ -50,9 +50,9 @@
         </Grid>
 
         <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="3">
-            <DataGrid x:Name="TypesDataGrid" Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilteredTypes}" SelectedItem="{Binding SelectedType}">
+            <DataGrid x:Name="TypesDataGrid" Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilterTypes}" SelectedItem="{Binding SelectedType}">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Наименование типа" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="Наименование типа" Binding="{Binding Name, Mode=OneWay}" Width="*"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

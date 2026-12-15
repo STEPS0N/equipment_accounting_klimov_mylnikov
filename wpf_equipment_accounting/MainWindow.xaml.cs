@@ -31,6 +31,7 @@ namespace wpf_equipment_accounting
 
                 Application.Current.Properties["CurrentUserId"] = result.UserId;
                 Application.Current.Properties["CurrentUserName"] = result.FullName;
+                Application.Current.Properties["CurrentUserRole"] = result.Role;
 
                 MainMenu menu = new MainMenu();
                 menu.Show();

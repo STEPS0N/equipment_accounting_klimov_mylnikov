@@ -31,7 +31,8 @@ namespace wpf_equipment_accounting.Classes.Context
             return new AuthResult
             {
                 UserId = root.GetProperty("userId").GetInt32(),
-                FullName = root.TryGetProperty("fullName", out var fn) ? fn.GetString() : null
+                FullName = root.TryGetProperty("fullName", out var fn) ? fn.GetString() : null,
+                Role = root.TryGetProperty("role", out var r) ? r.GetString() : "MOL"
             };
         }
     }

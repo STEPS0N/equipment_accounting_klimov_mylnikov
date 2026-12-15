@@ -1,4 +1,5 @@
-﻿using System;
+﻿using models_library.Models.ModelsDTO;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -44,9 +45,27 @@ namespace wpf_equipment_accounting.Pages
         {
             string typeName = tbTypeName.Text.Trim();
 
-            if (string.IsNullOrEmpty(typeName))
+            if (string.IsNullOrWhiteSpace(typeName))
             {
-                MessageBox.Show("Введите название типа!");
+                MessageBox.Show("Название типа не может быть пустым.");
+                return;
+            }
+
+            if (typeName.Length > 150)
+            {
+                MessageBox.Show("Название типа не должно превышать 150 символов.");
+                return;
+            }
+
+            var allTypes = await EquipmentTypeContext.Get() ?? new List<EquipmentTypeReadDto>();
+            
+            bool nameExists = allTypes.Any(t =>
+                t.Id != EditTypeId &&
+                string.Equals(t.Name.Trim(), typeName, StringComparison.OrdinalIgnoreCase));
+
+            if (nameExists)
+            {
+                MessageBox.Show("Тип оборудования с таким названием уже существует.");
                 return;
             }
 

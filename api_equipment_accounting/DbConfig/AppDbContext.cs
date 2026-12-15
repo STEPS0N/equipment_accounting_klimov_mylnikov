@@ -11,6 +11,7 @@ namespace api_equipment_accounting.DbConfig
         public DbSet<Equipment> Equipment => Set<Equipment>();
         public DbSet<EquipmentMovement> EquipmentMovements => Set<EquipmentMovement>();
         public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+        public DbSet<UserRole> UserRoles => Set<UserRole>();
 
         protected override void OnModelCreating(ModelBuilder mb)
         {
@@ -97,6 +98,14 @@ namespace api_equipment_accounting.DbConfig
                 e.Property(x => x.EntityId).HasColumnName("entity_id");
                 e.Property(x => x.Details).HasColumnName("details").HasColumnType("text");
                 e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            });
+
+            mb.Entity<UserRole>(e =>
+            {
+                e.ToTable("user_roles");
+                e.HasKey(x => x.UserId);
+                e.Property(x => x.UserId).HasColumnName("user_id");
+                e.Property(x => x.Role).HasColumnName("role").HasMaxLength(20).IsRequired();
             });
         }
     }

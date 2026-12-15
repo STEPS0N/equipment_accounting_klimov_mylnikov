@@ -35,11 +35,6 @@ namespace api_equipment_accounting.Controllers
                 .Include(e => e.EquipmentType)
                 .ToListAsync();
 
-            if (equipment == null || !equipment.Any())
-            {
-                return Ok(new { message = "Реестр оборудования пока пуст. Добавьте первую единицу техники." });
-            }
-
             var result = equipment.Select(e => new EquipmentReadDto
             {
                 Id = e.Id,

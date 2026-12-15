@@ -1,8 +1,10 @@
-﻿using System;
+﻿using models_library.Models.ModelsDTO;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,7 +15,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using models_library.Models.ModelsDTO;
 using wpf_equipment_accounting.Classes.Context;
 
 namespace wpf_equipment_accounting.Pages
@@ -95,8 +96,33 @@ namespace wpf_equipment_accounting.Pages
         {
             if (string.IsNullOrWhiteSpace(Form.Name) || string.IsNullOrWhiteSpace(Form.InventoryNumber))
             {
-                MessageBox.Show("Название и инвентарный номер обязательны!");
+                MessageBox.Show("Название и инвентарный номер не могут быть пустыми.");
                 return;
+            }
+
+            if (!Regex.IsMatch(Form.InventoryNumber.Trim(), @"^[a-zA-Z0-9\-]{3,20}$"))
+            {
+                MessageBox.Show("Инвентарный номер должен содержать от 3 до 20 символов (только латинские буквы, цифры и дефис).");
+                return;
+            }
+
+            if (Form.Name.Length > 200)
+            {
+                MessageBox.Show("Название не должно превышать 200 символов.");
+                return;
+            }
+
+            if (EditEquipment == null)
+            {
+                var allEquipment = await EquipmentContext.Get() ?? new List<EquipmentReadDto>();
+                bool invExists = allEquipment.Any(x =>
+                    string.Equals(x.InventoryNumber, Form.InventoryNumber.Trim(), StringComparison.OrdinalIgnoreCase));
+
+                if (invExists)
+                {
+                    MessageBox.Show("Оборудование с таким инвентарным номером уже существует.");
+                    return;
+                }
             }
 
             Form.UserId = Application.Current.Properties["CurrentUserId"] is int id ? id : (int?)null;

@@ -32,7 +32,7 @@
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Style="{StaticResource WhiteBtn}" Content="Отчёт в Excel" Margin="0,0,6,0" Click="ExportExcel"/>
-                    <Button Style="{StaticResource PrimaryBtn}" Content="Добавить" Click="AddEquipment"/>
+                    <Button x:Name="BtnAdd" Style="{StaticResource PrimaryBtn}" Content="Добавить" Click="AddEquipment"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -196,10 +196,10 @@
                                 <ColumnDefinition Width="6"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            
-                            <Button Grid.Column="0" Style="{StaticResource WhiteBtn}" Content="Редактировать" Click="EditEquipment"/>
+
+                            <Button x:Name="BtnEdit" Grid.Column="0" Style="{StaticResource WhiteBtn}" Content="Редактировать" Click="EditEquipment"/>
                             <Button Grid.Column="2" Style="{StaticResource WhiteBtn}" Content="QR-код" Click="ShowQr"/>
-                            <Button Grid.Column="4" Style="{StaticResource WhiteBtn}" Content="Удалить" Click="DeleteEquipment"/>
+                            <Button x:Name="BtnDelete" Grid.Column="4" Style="{StaticResource WhiteBtn}" Content="Удалить" Click="DeleteEquipment"/>
                         </Grid>
                     </Grid>
                 </Grid>

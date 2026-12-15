@@ -34,6 +34,13 @@ namespace wpf_equipment_accounting.Pages
         public EquipmentPage()
         {
             InitializeComponent();
+
+            bool isAdmin = Application.Current.Properties["CurrentUserRole"]?.ToString() == "Admin";
+
+            BtnAdd.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+            BtnEdit.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+            BtnDelete.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+
             DataContext = this;
             Loaded += async (s, e) =>
             {

@@ -1,8 +1,10 @@
-﻿using System.Text.Json;
-using System.Text;
+﻿using api_equipment_accounting.DbConfig;
 using Microsoft.AspNetCore.Mvc;
-using Swashbuckle.AspNetCore.Annotations;
+using Microsoft.EntityFrameworkCore;
 using models_library.Models;
+using Swashbuckle.AspNetCore.Annotations;
+using System.Text;
+using System.Text.Json;
 
 namespace api_equipment_accounting.Controllers
 {
@@ -13,11 +15,13 @@ namespace api_equipment_accounting.Controllers
     {
         private readonly IConfiguration _config;
         private readonly IHttpClientFactory _httpFactory;
+        private readonly AppDbContext dbContext;
 
-        public AuthController(IConfiguration config, IHttpClientFactory httpFactory)
+        public AuthController(IConfiguration config, IHttpClientFactory httpFactory, AppDbContext dbContext)
         {
             _config = config;
             _httpFactory = httpFactory;
+            this.dbContext = dbContext;
         }
 
         public class LoginRequest
@@ -62,13 +66,19 @@ namespace api_equipment_accounting.Controllers
                 if (string.IsNullOrWhiteSpace(userId))
                     return StatusCode(StatusCodes.Status502BadGateway, "Некорректный ответ внешнего API.");
 
+                var parsedUserId = int.TryParse(userId, out var p) ? p : 0;
+
+                var userRole = await dbContext.UserRoles.FirstOrDefaultAsync(x => x.UserId == parsedUserId);
+                var role = userRole?.Role ?? "MOL";
+
                 return Ok(new
                 {
-                    userId = int.TryParse(userId, out var parsed) ? parsed : 0,
+                    userId = parsedUserId,
                     employeeId,
                     login,
                     fullName,
-                    position
+                    position,
+                    role
                 });
             }
             catch (HttpRequestException)
@@ -78,10 +88,10 @@ namespace api_equipment_accounting.Controllers
         }
 
         /// <summary>
-        /// Получить список сотрудников (МОЛ) из внешнего API
+        /// Получить список сотрудников (МОЛ) из внешнего API с ролями
         /// </summary>
         [HttpGet("Employees")]
-        [SwaggerOperation(Summary = "Список сотрудников")]
+        [SwaggerOperation(Summary = "Список сотрудников с ролями")]
         public async Task<IActionResult> GetEmployees()
         {
             var client = _httpFactory.CreateClient("ExternalAuth");
@@ -94,8 +104,28 @@ namespace api_equipment_accounting.Controllers
                 if (!response.IsSuccessStatusCode)
                     return StatusCode((int)response.StatusCode, "Ошибка внешнего API при получении сотрудников.");
 
-                var body = await response.Content.ReadAsStringAsync();
-                return Content(body, "application/json");
+                using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+                if (doc.RootElement.ValueKind != JsonValueKind.Array)
+                    return StatusCode(StatusCodes.Status502BadGateway, "Некорректный ответ внешнего API.");
+
+                var roles = await dbContext.UserRoles.ToListAsync();
+                var result = new List<object>();
+
+                foreach (var el in doc.RootElement.EnumerateArray())
+                {
+                    var id = ReadField(el, "id", "userId", "employeeId");
+                    var fullName = ReadField(el, "fullName", "full_name");
+                    var parsedId = int.TryParse(id, out var p) ? p : 0;
+
+                    result.Add(new
+                    {
+                        id = parsedId,
+                        fullName,
+                        role = roles.FirstOrDefault(r => r.UserId == parsedId)?.Role ?? "MOL"
+                    });
+                }
+
+                return Ok(result);
             }
             catch (HttpRequestException)
             {
@@ -144,6 +174,74 @@ namespace api_equipment_accounting.Controllers
             {
                 return StatusCode(StatusCodes.Status503ServiceUnavailable, "Внешний API недоступен.");
             }
+        }
+
+        /// <summary>
+        /// Назначить роль сотруднику (Admin/MOL)
+        /// </summary>
+        [HttpPost("SetRole")]
+        [SwaggerOperation(Summary = "Назначить роль (Admin/MOL)")]
+        public async Task<IActionResult> SetRole(int userId, string role)
+        {
+            if (role != "Admin" && role != "MOL")
+                return BadRequest(new { message = "Роль должна быть Admin или MOL." });
+
+            var existing = await dbContext.UserRoles.FirstOrDefaultAsync(x => x.UserId == userId);
+            if (existing == null)
+                dbContext.UserRoles.Add(new UserRole { UserId = userId, Role = role });
+            else
+                existing.Role = role;
+
+            await dbContext.SaveChangesAsync();
+            return Ok(new { message = $"Роль для пользователя {userId} установлена: {role}" });
+        }
+
+        /// <summary>
+        /// Список сотрудников и их ролей
+        /// </summary>
+        [HttpGet("Roles")]
+        [SwaggerOperation(Summary = "Список сотрудников и их ролей")]
+        public async Task<IActionResult> GetRoles()
+        {
+            var roles = await dbContext.UserRoles.ToListAsync();
+
+            var client = _httpFactory.CreateClient("ExternalAuth");
+            var endpoint = _config["ExternalAuth:EmployeesEndpoint"] ?? "/api/integration/employees";
+
+            var employees = new List<(int Id, string FullName)>();
+
+            try
+            {
+                using var response = await client.GetAsync(endpoint);
+                if (response.IsSuccessStatusCode)
+                {
+                    using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+                    if (doc.RootElement.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var el in doc.RootElement.EnumerateArray())
+                        {
+                            var id = ReadField(el, "id", "userId", "employeeId");
+                            var fullName = ReadField(el, "fullName", "full_name");
+
+                            if (int.TryParse(id, out var parsed))
+                                employees.Add((parsed, fullName ?? ""));
+                        }
+                    }
+                }
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "Внешний API недоступен.");
+            }
+
+            var result = employees.Select(e => new
+            {
+                e.Id,
+                e.FullName,
+                Role = roles.FirstOrDefault(r => r.UserId == e.Id)?.Role ?? "MOL"
+            });
+
+            return Ok(result);
         }
 
         private static string? ReadField(JsonElement element, params string[] names)

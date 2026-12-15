@@ -22,11 +22,18 @@ namespace wpf_equipment_accounting.Pages
         public MainMenu()
         {
             InitializeComponent();
+
+            bool isAdmin = Application.Current.Properties["CurrentUserRole"]?.ToString() == "Admin";
+
+            NavTypesBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+            NavAuditBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+
             frame.Navigate(new EquipmentPage());
 
             DataContext = new
             {
-                CurrentUserName = Application.Current.Properties["CurrentUserName"]?.ToString() ?? "Пользователь"
+                CurrentUserName = Application.Current.Properties["CurrentUserName"]?.ToString() ?? "Пользователь",
+                CurrentUserRole = Application.Current.Properties["CurrentUserRole"]?.ToString() ?? "MOL"
             };
         }
 
