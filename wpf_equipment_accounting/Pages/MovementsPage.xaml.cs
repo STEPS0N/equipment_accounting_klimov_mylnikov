@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.ObjectModel;
-using System.Threading.Tasks;
+﻿using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using models_library.Models.ModelsDTO;
@@ -14,20 +12,20 @@ namespace wpf_equipment_accounting.Pages
     /// </summary>
     public partial class MovementsPage : Page
     {
-        public EquipmentReadDto? PreselectedEquipment;
+        public EquipmentReadDto? PreselectedEquipment { get; set; }
 
-        public ObservableCollection<MovementReadDto> FilteredMovements = new ObservableCollection<MovementReadDto>();
-        public MovementReadDto? SelectedMovement;
+        public ObservableCollection<MovementReadDto> FilteredMovements { get; set; } = new ObservableCollection<MovementReadDto>();
+        public MovementReadDto? SelectedMovement { get; set; }
 
-        public ObservableCollection<EquipmentReadDto> AvailableEquipment = new ObservableCollection<EquipmentReadDto>();
-        public EquipmentReadDto? NewMovementEquipment;
+        public ObservableCollection<EquipmentReadDto> AvailableEquipment { get; set; } = new ObservableCollection<EquipmentReadDto>();
+        public EquipmentReadDto? NewMovementEquipment { get; set; }
 
-        public ObservableCollection<RoomDto> Rooms = new ObservableCollection<RoomDto>();
-        public ObservableCollection<EmployeeDto> ResponsiblePersons = new ObservableCollection<EmployeeDto>();
+        public ObservableCollection<RoomDto> Rooms { get; set; } = new ObservableCollection<RoomDto>();
+        public ObservableCollection<EmployeeDto> ResponsiblePersons { get; set; } = new ObservableCollection<EmployeeDto>();
 
-        public RoomDto? TargetRoom;
-        public EmployeeDto? TargetPerson;
-        public string? MovementComment;
+        public RoomDto? TargetRoom { get; set; }
+        public EmployeeDto? TargetPerson { get; set; }
+        public string? MovementComment { get; set; }
 
         public MovementsPage()
         {

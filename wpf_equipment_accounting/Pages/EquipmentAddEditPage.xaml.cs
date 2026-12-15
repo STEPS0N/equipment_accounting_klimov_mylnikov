@@ -25,8 +25,8 @@ namespace wpf_equipment_accounting.Pages
     {
         private readonly EquipmentReadDto? EditEquipment;
 
-        public EquipmentCreateDto Form = new EquipmentCreateDto();
-        public ObservableCollection<EquipmentTypeReadDto> EquipmentTypes = new ObservableCollection<EquipmentTypeReadDto>();
+        public EquipmentCreateDto Form { get; set; } = new EquipmentCreateDto();
+        public ObservableCollection<EquipmentTypeReadDto> EquipmentTypes { get; set; } = new ObservableCollection<EquipmentTypeReadDto>();
 
         public string FormTitle => EditEquipment == null ? "Карточка оборудования" : "Редактирование оборудования";
 

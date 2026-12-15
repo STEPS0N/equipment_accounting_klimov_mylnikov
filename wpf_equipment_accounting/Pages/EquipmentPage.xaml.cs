@@ -25,11 +25,11 @@ namespace wpf_equipment_accounting.Pages
     {
         private List<EquipmentReadDto> AllEquipment = new List<EquipmentReadDto>();
 
-        public ObservableCollection<EquipmentReadDto> FilterEquipment = new ObservableCollection<EquipmentReadDto>();
-        public ObservableCollection<EquipmentTypeReadDto> EquipmentTypes = new ObservableCollection<EquipmentTypeReadDto>();
-        public EquipmentReadDto? SelectedEquipment;
-        public EquipmentTypeReadDto? SelectedType;
-        public string SelectedStatus = "ALL";
+        public ObservableCollection<EquipmentReadDto> FilterEquipment { get; set; } = new ObservableCollection<EquipmentReadDto>();
+        public ObservableCollection<EquipmentTypeReadDto> EquipmentTypes { get; set; } = new ObservableCollection<EquipmentTypeReadDto>();
+        public EquipmentReadDto? SelectedEquipment { get; set; }
+        public EquipmentTypeReadDto? SelectedType { get; set; }
+        public string SelectedStatus { get; set; } = "ALL";
 
         public EquipmentPage()
         {

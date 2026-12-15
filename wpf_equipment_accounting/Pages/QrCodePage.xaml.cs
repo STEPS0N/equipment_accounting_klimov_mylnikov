@@ -23,9 +23,9 @@ namespace wpf_equipment_accounting.Pages
     /// </summary>
     public partial class QrCodePage : Page
     {
-        public string? InventoryNumber;
-        public string? Name;
-        public ImageSource? QrCodeImage;
+        public string? InventoryNumber { get; set; }
+        public string? Name { get; set; }
+        public ImageSource? QrCodeImage { get; set; }
 
         public QrCodePage()
         {

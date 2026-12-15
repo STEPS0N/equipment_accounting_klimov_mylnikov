@@ -87,10 +87,10 @@
 
                             <TextBlock Grid.Row="0" Text="Оборудование" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                             <ComboBox Grid.Row="1" Style="{StaticResource CompactCombo}" ItemsSource="{Binding AvailableEquipment}"
-                                      SelectedItem="{Binding NewMovementEquipment}" DisplayMemberPath="DisplayTitle" Margin="0,0,0,10"/>
+                                      SelectedItem="{Binding NewMovementEquipment}" DisplayMemberPath="Name" Margin="0,0,0,10"/>
 
                             <TextBlock Grid.Row="2" Text="Текущее расположение" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2"/>
-                            <TextBlock Grid.Row="3" Text="{Binding NewMovementEquipment.CurrentLocationSummary, FallbackValue='Выберите позицию выше'}" FontSize="12" Margin="0,0,0,10"/>
+                            <TextBlock Grid.Row="3" Text="{Binding NewMovementEquipment.CurrentRoomId, StringFormat='Аудитория: {0}', FallbackValue='Выберите позицию выше'}" FontSize="12" Margin="0,0,0,10"/>
 
                             <TextBlock Grid.Row="4" Text="Новая аудитория" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                             <ComboBox Grid.Row="5" Style="{StaticResource CompactCombo}" ItemsSource="{Binding Rooms}"

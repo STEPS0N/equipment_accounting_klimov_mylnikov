@@ -25,8 +25,8 @@ namespace wpf_equipment_accounting.Pages
     {
         private List<EquipmentTypeReadDto> AllTypes = new List<EquipmentTypeReadDto>();
 
-        public ObservableCollection<EquipmentTypeReadDto> FilterTypes = new ObservableCollection<EquipmentTypeReadDto>();
-        public EquipmentTypeReadDto? SelectedType;
+        public ObservableCollection<EquipmentTypeReadDto> FilterTypes { get; set; } = new ObservableCollection<EquipmentTypeReadDto>();
+        public EquipmentTypeReadDto? SelectedType { get; set; }
 
         public EquipmentTypesPage()
         {
