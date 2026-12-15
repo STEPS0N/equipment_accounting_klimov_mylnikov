@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using wpf_equipment_accounting.Classes.Context;
 
 namespace wpf_equipment_accounting.Pages
 {
@@ -20,9 +21,18 @@ namespace wpf_equipment_accounting.Pages
     /// </summary>
     public partial class EquipmentTypeAddEditPage : Page
     {
+        private int EditTypeId = 0;
+
         public EquipmentTypeAddEditPage()
         {
             InitializeComponent();
+            DataContext = new { FormTitle = "Новый тип оборудования", Name = "" };
+        }
+
+        public EquipmentTypeAddEditPage(int id, string name) : this()
+        {
+            EditTypeId = id;
+            DataContext = new { FormTitle = "Редактирование типа", Name = name };
         }
 
         private void Cancel(object sender, RoutedEventArgs e)
@@ -30,9 +40,34 @@ namespace wpf_equipment_accounting.Pages
             NavigationService.GoBack();
         }
 
-        private void Save(object sender, RoutedEventArgs e)
+        private async void Save(object sender, RoutedEventArgs e)
         {
+            string typeName = tbTypeName.Text.Trim();
 
+            if (string.IsNullOrEmpty(typeName))
+            {
+                MessageBox.Show("Введите название типа!");
+                return;
+            }
+
+            try
+            {
+                if (EditTypeId == 0)
+                {
+                    await EquipmentTypeContext.Add(typeName);
+                }
+                else
+                {
+                    await EquipmentTypeContext.Update(EditTypeId, typeName);
+                }
+
+                MessageBox.Show("Тип успешно сохранен!");
+                NavigationService.GoBack();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка сохранения", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }

@@ -44,7 +44,7 @@
             </Grid.ColumnDefinitions>
 
             <TextBox Grid.Column="0" Style="{StaticResource SearchBox}" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
-                     ToolTip="Поиск по наименованию типа"/>
+                     ToolTip="Поиск по наименованию типа" TextChanged="Search" x:Name="search"/>
 
             <Button Grid.Column="2" Style="{StaticResource WhiteBtn}" Content="Сброс" Click="ResetSearch"/>
         </Grid>

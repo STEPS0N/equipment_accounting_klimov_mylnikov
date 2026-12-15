@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -12,6 +13,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using models_library.Models.ModelsDTO;
+using wpf_equipment_accounting.Classes.Context;
 
 namespace wpf_equipment_accounting.Pages
 {
@@ -20,34 +23,94 @@ namespace wpf_equipment_accounting.Pages
     /// </summary>
     public partial class EquipmentTypesPage : Page
     {
+        private List<EquipmentTypeReadDto> AllTypes = new List<EquipmentTypeReadDto>();
+
+        public ObservableCollection<EquipmentTypeReadDto> FilterTypes = new ObservableCollection<EquipmentTypeReadDto>();
+        public EquipmentTypeReadDto? SelectedType;
+
         public EquipmentTypesPage()
         {
             InitializeComponent();
+            DataContext = this;
+            Loaded += async (s, e) => await LoadTypesAsync();
+        }
+
+        private async Task LoadTypesAsync()
+        {
+            try
+            {
+                var types = await EquipmentTypeContext.Get();
+                AllTypes = types ?? new List<EquipmentTypeReadDto>();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка загрузки типов", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void ApplyFilter(string query)
+        {
+            FilterTypes.Clear();
+
+            var filtered = string.IsNullOrWhiteSpace(query)
+                ? AllTypes
+                : AllTypes.Where(t => t.Name.Contains(query));
+
+            foreach (var type in filtered)
+                FilterTypes.Add(type);
+        }
+
+        private void Search(object sender, TextChangedEventArgs e)
+        {
+            ApplyFilter(search.Text);
         }
 
         private void ResetSearch(object sender, RoutedEventArgs e)
         {
-
+            search.Text = "";
         }
 
-        private void SaveType(object sender, RoutedEventArgs e)
+        private async void DeleteType(object sender, RoutedEventArgs e)
         {
+            var type = SelectedType;
 
-        }
+            if (type == null)
+            {
+                MessageBox.Show("Выберите тип из таблицы!");
+                return;
+            }
 
-        private void DeleteType(object sender, RoutedEventArgs e)
-        {
+            var result = MessageBox.Show($"Удалить тип '{type.Name}'?", "Подтверждение",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning);
 
+            if (result != MessageBoxResult.Yes) return;
+
+            try
+            {
+                await EquipmentTypeContext.Delete(type.Id);
+                MessageBox.Show("Тип удален!");
+                await LoadTypesAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка удаления", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void EditType(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new EquipmentTypeAddEditPage());
+            if (SelectedType == null)
+            {
+                MessageBox.Show("Выберите тип из таблицы!");
+                return;
+            }
+            NavigationService.Navigate(new EquipmentTypeAddEditPage(SelectedType.Id, SelectedType.Name));
         }
 
         private void AddType(object sender, RoutedEventArgs e)
         {
             NavigationService.Navigate(new EquipmentTypeAddEditPage());
         }
+
     }
 }

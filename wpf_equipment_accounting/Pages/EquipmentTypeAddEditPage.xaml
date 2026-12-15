@@ -23,7 +23,7 @@
 
         <StackPanel Grid.Row="1">
             <TextBlock Text="Наименование типа" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-            <TextBox x:Name="TxtTypeName" Style="{StaticResource SearchBox}" Height="35" VerticalContentAlignment="Center" 
+            <TextBox x:Name="tbTypeName" Style="{StaticResource SearchBox}" Height="35" VerticalContentAlignment="Center" 
                      Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15"/>
         </StackPanel>
 
