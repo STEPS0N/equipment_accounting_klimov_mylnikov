@@ -14,7 +14,7 @@ namespace wpf_equipment_accounting.Classes.Context
         {
             using (HttpClient client = new HttpClient())
             {
-                var response = await client.GetAsync(url + "EquipmentTypes");
+                var response = await client.GetAsync(url + "EquipmentType");
                 var responseBody = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)
@@ -33,7 +33,7 @@ namespace wpf_equipment_accounting.Classes.Context
                 var json = JsonConvert.SerializeObject(new { name });
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                var response = await client.PostAsync(url + "EquipmentTypes", content);
+                var response = await client.PostAsync(url + "EquipmentType/Add", content);
                 var responseBody = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)
@@ -53,7 +53,7 @@ namespace wpf_equipment_accounting.Classes.Context
                 var json = JsonConvert.SerializeObject(new { name });
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                var response = await client.PostAsync(url + $"EquipmentTypes/{id}", content);
+                var response = await client.PutAsync(url + $"EquipmentType/Update/{id}", content);
                 var responseBody = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)
@@ -73,7 +73,7 @@ namespace wpf_equipment_accounting.Classes.Context
         {
             using (HttpClient client = new HttpClient())
             {
-                var response = await client.DeleteAsync(url + $"EquipmentTypes/{id}");
+                var response = await client.DeleteAsync(url + $"EquipmentType/Delete/{id}");
                 var responseBody = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)
