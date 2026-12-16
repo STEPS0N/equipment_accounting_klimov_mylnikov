@@ -103,7 +103,7 @@ namespace wpf_equipment_accounting.Pages
         {
             InitializeComponent();
 
-            bool isAdmin = Application.Current.Properties["CurrentUserRole"]?.ToString() == "Admin";
+            bool isAdmin = SessionContext.IsAdmin;
 
             BtnAdd.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
             BtnEdit.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
@@ -157,8 +157,17 @@ namespace wpf_equipment_accounting.Pages
             var status = SelectedStatus ?? "ALL";
             var type = SelectedType;
 
+            bool isAdmin = SessionContext.IsAdmin;
+            int? molId = SessionContext.CurrentMolId;
+
             var filtered = AllEquipment.Where(e =>
             {
+                if (!isAdmin)
+                {
+                    if (!molId.HasValue || e.CurrentMolId != molId.Value)
+                        return false;
+                }
+
                 string name = (e.Name ?? string.Empty).ToLower();
                 string inv = (e.InventoryNumber ?? string.Empty).ToLower();
                 string itemStatus = e.Status ?? string.Empty;
@@ -212,8 +221,20 @@ namespace wpf_equipment_accounting.Pages
                 return;
             }
 
+            if (!SessionContext.IsAdmin
+                && (!SessionContext.CurrentMolId.HasValue || SelectedEquipment.CurrentMolId != SessionContext.CurrentMolId.Value))
+            {
+                MessageBox.Show(
+                    "Вы можете перемещать только оборудование, закрепленное за вами.",
+                    "Доступ запрещен",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
             NavigationService?.Navigate(new MovementsPage(SelectedEquipment));
         }
+
 
         private async void DeleteEquipment(object sender, RoutedEventArgs e)
         {

@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using wpf_equipment_accounting.Classes;
 using wpf_equipment_accounting.Classes.Context;
 using wpf_equipment_accounting.Pages;
 
@@ -26,14 +27,15 @@ namespace wpf_equipment_accounting
         private async void Login(object sender, RoutedEventArgs e)
         {
             try
-            {           
-                //var result = await AuthContext.Login(tbLogin.Text, tbPassword.Password);
+            {
+                var result = await AuthContext.Login(tbLogin.Text, tbPassword.Password);
 
-                Application.Current.Properties["CurrentUserName"] = "Чубака";
-                Application.Current.Properties["CurrentUserRole"] = "Admin";
-                //Application.Current.Properties["CurrentUserId"] = result.UserId;
-                //Application.Current.Properties["CurrentUserName"] = result.FullName;
-                //Application.Current.Properties["CurrentUserRole"] = result.Role;
+              
+                SessionContext.SetSession(
+                    result.UserId,
+                    result.FullName,
+                    result.Role,
+                    result.UserId);
 
                 MainMenu menu = new MainMenu();
                 menu.Show();

@@ -11,6 +11,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using wpf_equipment_accounting.Classes;
 
 namespace wpf_equipment_accounting.Pages
 {
@@ -23,7 +24,7 @@ namespace wpf_equipment_accounting.Pages
         {
             InitializeComponent();
 
-            bool isAdmin = Application.Current.Properties["CurrentUserRole"]?.ToString() == "Admin";
+            bool isAdmin = SessionContext.IsAdmin;
             NavTypesBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
             NavAuditBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
 
@@ -31,8 +32,8 @@ namespace wpf_equipment_accounting.Pages
 
             DataContext = new
             {
-                CurrentUserName = Application.Current.Properties["CurrentUserName"]?.ToString() ?? "Пользователь",
-                CurrentUserRole = Application.Current.Properties["CurrentUserRole"]?.ToString() ?? "MOL"
+                CurrentUserName = SessionContext.CurrentUserName,
+                CurrentUserRole = SessionContext.CurrentUserRole
             };
         }
 
@@ -58,6 +59,8 @@ namespace wpf_equipment_accounting.Pages
 
         private void Logout(object sender, RoutedEventArgs e)
         {
+            SessionContext.Clear();
+
             MainWindow loginWindow = new MainWindow();
             loginWindow.Show();
             this.Close();

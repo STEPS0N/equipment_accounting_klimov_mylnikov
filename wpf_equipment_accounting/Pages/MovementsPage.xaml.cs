@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using wpf_equipment_accounting.Classes;
 using wpf_equipment_accounting.Classes.Context;
 using static wpf_equipment_accounting.Classes.Context.GetRoomsUsersContext;
 
@@ -102,6 +103,15 @@ namespace wpf_equipment_accounting.Pages
             PreselectedEquipment = equipment;
         }
 
+        private bool CanMoveEquipment(EquipmentReadDto? eq)
+        {
+            if (eq == null) return false;
+            if (SessionContext.IsAdmin) return true;
+
+            return SessionContext.CurrentMolId.HasValue
+                   && eq.CurrentMolId == SessionContext.CurrentMolId.Value;
+        }
+
         private async Task LoadDataAsync()
         {
             try
@@ -123,17 +133,34 @@ namespace wpf_equipment_accounting.Pages
                 }
 
                 var allEquipment = await EquipmentContext.Get() ?? new List<EquipmentReadDto>();
+                var allowedEquipment = SessionContext.IsAdmin
+                    ? allEquipment
+                    : allEquipment.Where(CanMoveEquipment).ToList();
+
                 AvailableEquipment.Clear();
-                foreach (var eq in allEquipment)
+                foreach (var eq in allowedEquipment)
                     AvailableEquipment.Add(eq);
 
                 if (PreselectedEquipment != null)
                 {
-                    NewMovementEquipment = AvailableEquipment.FirstOrDefault(x => x.Id == PreselectedEquipment.Id)
-                        ?? PreselectedEquipment;
+                    if (!CanMoveEquipment(PreselectedEquipment))
+                    {
+                        MessageBox.Show(
+                            "Вы можете перемещать только оборудование, закрепленное за вами.",
+                            "Доступ запрещен",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
 
-                    if (!AvailableEquipment.Any(x => x.Id == NewMovementEquipment.Id))
-                        AvailableEquipment.Insert(0, NewMovementEquipment);
+                        NewMovementEquipment = AvailableEquipment.FirstOrDefault();
+                    }
+                    else
+                    {
+                        NewMovementEquipment = AvailableEquipment.FirstOrDefault(x => x.Id == PreselectedEquipment.Id)
+                            ?? PreselectedEquipment;
+
+                        if (!AvailableEquipment.Any(x => x.Id == NewMovementEquipment.Id))
+                            AvailableEquipment.Insert(0, NewMovementEquipment);
+                    }
                 }
                 else if (NewMovementEquipment == null && AvailableEquipment.Count > 0)
                 {
@@ -143,6 +170,10 @@ namespace wpf_equipment_accounting.Pages
                 if (NewMovementEquipment != null)
                 {
                     await ReloadHistoryAsync(NewMovementEquipment.Id);
+                }
+                else
+                {
+                    FilteredMovements.Clear();
                 }
             }
             catch (Exception ex)
@@ -193,6 +224,16 @@ namespace wpf_equipment_accounting.Pages
                 return;
             }
 
+            if (!CanMoveEquipment(NewMovementEquipment))
+            {
+                MessageBox.Show(
+                    "Вы можете перемещать только оборудование, закрепленное за вами.",
+                    "Доступ запрещен",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
             if (TargetRoom == null && TargetPerson == null)
             {
                 MessageBox.Show("Выберите новую аудиторию или нового МОЛ!");
@@ -207,7 +248,7 @@ namespace wpf_equipment_accounting.Pages
                     NewRoomId = TargetRoom?.Id ?? NewMovementEquipment.CurrentRoomId,
                     NewMolId = TargetPerson?.Id ?? NewMovementEquipment.CurrentMolId,
                     Basis = string.IsNullOrWhiteSpace(MovementComment) ? null : MovementComment.Trim(),
-                    UserId = Application.Current.Properties["CurrentUserId"] is int id ? id : (int?)null
+                    UserId = SessionContext.CurrentUserId
                 };
 
                 await MovementContext.Add(dto);
