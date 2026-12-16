@@ -25,5 +25,12 @@ namespace models_library.Models.ModelsDTO
         public int? NewMolId { get; set; }
         public string? Basis { get; set; }
         public DateTime MovedAt { get; set; }
+
+        public string InventoryNumber { get; set; } = string.Empty;
+        public string EquipmentName { get; set; } = string.Empty;
+        public string OldRoomDisplay { get; set; } = "—";
+        public string NewRoomDisplay { get; set; } = "—";
+        public string OldMolDisplay { get; set; } = "—";
+        public string NewMolDisplay { get; set; } = "—";
     }
 }
