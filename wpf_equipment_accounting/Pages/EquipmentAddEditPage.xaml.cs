@@ -15,6 +15,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using wpf_equipment_accounting.Classes;
 using wpf_equipment_accounting.Classes.Context;
 
 namespace wpf_equipment_accounting.Pages
@@ -29,8 +30,10 @@ namespace wpf_equipment_accounting.Pages
         public EquipmentCreateDto Form { get; set; } = new EquipmentCreateDto();
 
         public ObservableCollection<EquipmentTypeReadDto> EquipmentTypes { get; set; } = new ObservableCollection<EquipmentTypeReadDto>();
-        public ObservableCollection<RoomItem> Rooms { get; set; } = new ObservableCollection<RoomItem>();
-        public ObservableCollection<ResponsiblePersonItem> ResponsiblePersons { get; set; } = new ObservableCollection<ResponsiblePersonItem>();
+        //public ObservableCollection<RoomItem> Rooms { get; set; } = new ObservableCollection<RoomItem>();
+        public ObservableCollection<RoomApiDto> Rooms { get; set; } = new ObservableCollection<RoomApiDto>();
+        //public ObservableCollection<ResponsiblePersonItem> ResponsiblePersons { get; set; } = new ObservableCollection<ResponsiblePersonItem>();
+        public ObservableCollection<EmployeeApiDto> ResponsiblePersons { get; set; } = new ObservableCollection<EmployeeApiDto>();
 
         public string FormTitle => EditEquipment == null ? "Карточка оборудования" : "Редактирование оборудования";
         public DateTime? CommissionedDate
@@ -49,9 +52,40 @@ namespace wpf_equipment_accounting.Pages
             DataContext = this;
 
             Form.CommissionedAt = DateOnly.FromDateTime(DateTime.Today);
-            LoadLocalTestLookups();
 
-            Loaded += async (s, e) => await LoadTypesAsync();
+            Loaded += async (s, e) =>
+            {
+                await LoadLookupsAsync();
+                await LoadTypesAsync();
+            };
+        }
+
+        private async Task LoadLookupsAsync()
+        {
+            try
+            {
+                var rooms = await LookupDataService.GetRoomsFromApiAsync();
+                Rooms.Clear();
+                foreach (var room in rooms)
+                    Rooms.Add(room);
+
+                var employees = await LookupDataService.GetEmployeesFromApiAsync();
+                ResponsiblePersons.Clear();
+                foreach (var person in employees)
+                    ResponsiblePersons.Add(person);
+
+                if (!Form.CurrentRoomId.HasValue && Rooms.Count > 0)
+                    Form.CurrentRoomId = Rooms[0].Id;
+
+                if (!Form.CurrentMolId.HasValue && ResponsiblePersons.Count > 0)
+                    Form.CurrentMolId = ResponsiblePersons[0].Id;
+
+                RefreshBindings();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка загрузки аудиторий и МОЛ", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         public EquipmentAddEditPage(EquipmentReadDto equipment) : this()
@@ -68,22 +102,22 @@ namespace wpf_equipment_accounting.Pages
             Form.CommissionedAt = equipment.CommissionedAt ?? DateOnly.FromDateTime(DateTime.Today);
         }
 
-        private void LoadLocalTestLookups()
-        {
-            Rooms.Clear();
-            foreach (var room in LocalTestDataStore.Rooms)
-                Rooms.Add(room);
+        //private void LoadLocalTestLookups()
+        //{
+        //    Rooms.Clear();
+        //    foreach (var room in LocalTestDataStore.Rooms)
+        //        Rooms.Add(room);
 
-            ResponsiblePersons.Clear();
-            foreach (var person in LocalTestDataStore.ResponsiblePersons)
-                ResponsiblePersons.Add(person);
+        //    ResponsiblePersons.Clear();
+        //    foreach (var person in LocalTestDataStore.ResponsiblePersons)
+        //        ResponsiblePersons.Add(person);
 
-            if (!Form.CurrentRoomId.HasValue && Rooms.Count > 0)
-                Form.CurrentRoomId = Rooms[0].Id;
+        //    if (!Form.CurrentRoomId.HasValue && Rooms.Count > 0)
+        //        Form.CurrentRoomId = Rooms[0].Id;
 
-            if (!Form.CurrentMolId.HasValue && ResponsiblePersons.Count > 0)
-                Form.CurrentMolId = ResponsiblePersons[0].Id;
-        }
+        //    if (!Form.CurrentMolId.HasValue && ResponsiblePersons.Count > 0)
+        //        Form.CurrentMolId = ResponsiblePersons[0].Id;
+        //}
 
         private void SeedLocalTestEquipment()
         {

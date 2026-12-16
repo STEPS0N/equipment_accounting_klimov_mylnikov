@@ -113,7 +113,7 @@
                                           ItemsSource="{Binding Rooms}"
                                           SelectedValue="{Binding Form.CurrentRoomId}"
                                           SelectedValuePath="Id"
-                                          DisplayMemberPath="Name"
+                                          DisplayMemberPath="Number"
                                           ToolTip="Выберите аудиторию из списка"/>
                             </StackPanel>
 
