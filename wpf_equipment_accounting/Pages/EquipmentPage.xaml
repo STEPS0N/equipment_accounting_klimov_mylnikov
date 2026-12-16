@@ -156,19 +156,19 @@
                                     <ColumnDefinition Width="105"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                
+
                                 <TextBlock Grid.Column="0" Text="Аудитория" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                <TextBlock Grid.Column="1" Text="{Binding CurrentRoomName}" FontSize="12" FontWeight="Medium"/>
+                                <TextBlock Grid.Column="1" Text="{Binding CurrentRoomNumber}" FontSize="12" FontWeight="Medium"/>
                             </Grid>
-                            
+
                             <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="105"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                
+
                                 <TextBlock Grid.Column="0" Text="МОЛ" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                <TextBlock Grid.Column="1" Text="{Binding CurrentMolName}" FontSize="12" FontWeight="Medium"/>
+                                <TextBlock Grid.Column="1" Text="{Binding CurrentMolFullName}" FontSize="12" FontWeight="Medium"/>
                             </Grid>
 
                             <TextBlock Text="Характеристики" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
