@@ -1,7 +1,9 @@
-﻿using System.Collections.ObjectModel;
+﻿using models_library.Models.ModelsDTO;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
-using models_library.Models.ModelsDTO;
 using wpf_equipment_accounting.Classes.Context;
 using static wpf_equipment_accounting.Classes.Context.GetRoomsUsersContext;
 
@@ -10,22 +12,83 @@ namespace wpf_equipment_accounting.Pages
     /// <summary>
     /// Логика взаимодействия для MovementsPage.xaml
     /// </summary>
-    public partial class MovementsPage : Page
+    public partial class MovementsPage : Page, INotifyPropertyChanged
     {
+        private EquipmentReadDto? _newMovementEquipment;
+        private RoomDto? _targetRoom;
+        private EmployeeDto? _targetPerson;
+        private string? _movementComment;
+        private MovementReadDto? _selectedMovement;
+
         public EquipmentReadDto? PreselectedEquipment { get; set; }
 
         public ObservableCollection<MovementReadDto> FilteredMovements { get; set; } = new ObservableCollection<MovementReadDto>();
-        public MovementReadDto? SelectedMovement { get; set; }
+
+        public MovementReadDto? SelectedMovement
+        {
+            get => _selectedMovement;
+            set { _selectedMovement = value; OnPropertyChanged(); }
+        }
 
         public ObservableCollection<EquipmentReadDto> AvailableEquipment { get; set; } = new ObservableCollection<EquipmentReadDto>();
-        public EquipmentReadDto? NewMovementEquipment { get; set; }
+
+        public EquipmentReadDto? NewMovementEquipment
+        {
+            get => _newMovementEquipment;
+            set
+            {
+                _newMovementEquipment = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(CurrentLocationText));
+            }
+        }
+
+        public string CurrentLocationText
+        {
+            get
+            {
+                if (NewMovementEquipment == null)
+                    return "Выберите позицию выше";
+
+                var room = Rooms.FirstOrDefault(r => r.Id == NewMovementEquipment.CurrentRoomId)?.Name
+                    ?? NewMovementEquipment.CurrentRoomNumber
+                    ?? "Не указана";
+
+                var mol = ResponsiblePersons.FirstOrDefault(p => p.Id == NewMovementEquipment.CurrentMolId)?.FullName
+                    ?? NewMovementEquipment.CurrentMolFullName
+                    ?? "Не указан";
+
+                return $"Ауд.: {room} | МОЛ: {mol}";
+            }
+        }
 
         public ObservableCollection<RoomDto> Rooms { get; set; } = new ObservableCollection<RoomDto>();
         public ObservableCollection<EmployeeDto> ResponsiblePersons { get; set; } = new ObservableCollection<EmployeeDto>();
 
-        public RoomDto? TargetRoom { get; set; }
-        public EmployeeDto? TargetPerson { get; set; }
-        public string? MovementComment { get; set; }
+        public RoomDto? TargetRoom
+        {
+            get => _targetRoom;
+            set { _targetRoom = value; OnPropertyChanged(); }
+        }
+
+        public EmployeeDto? TargetPerson
+        {
+            get => _targetPerson;
+            set { _targetPerson = value; OnPropertyChanged(); }
+        }
+
+        public string? MovementComment
+        {
+            get => _movementComment;
+            set { _movementComment = value; OnPropertyChanged(); }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
 
         public MovementsPage()
         {
@@ -52,35 +115,73 @@ namespace wpf_equipment_accounting.Pages
                 }
 
                 var employees = await ExternalContext.GetEmployees();
-
                 ResponsiblePersons.Clear();
-
                 if (employees != null)
                 {
                     foreach (var emp in employees)
                         ResponsiblePersons.Add(emp);
                 }
 
+                var allEquipment = await EquipmentContext.Get() ?? new List<EquipmentReadDto>();
+                AvailableEquipment.Clear();
+                foreach (var eq in allEquipment)
+                    AvailableEquipment.Add(eq);
+
                 if (PreselectedEquipment != null)
                 {
-                    AvailableEquipment.Clear();
-                    AvailableEquipment.Add(PreselectedEquipment);
-                    NewMovementEquipment = PreselectedEquipment;
+                    NewMovementEquipment = AvailableEquipment.FirstOrDefault(x => x.Id == PreselectedEquipment.Id)
+                        ?? PreselectedEquipment;
 
-                    var history = await MovementContext.GetHistory(PreselectedEquipment.Id);
+                    if (!AvailableEquipment.Any(x => x.Id == NewMovementEquipment.Id))
+                        AvailableEquipment.Insert(0, NewMovementEquipment);
+                }
+                else if (NewMovementEquipment == null && AvailableEquipment.Count > 0)
+                {
+                    NewMovementEquipment = AvailableEquipment[0];
+                }
 
-                    FilteredMovements.Clear();
-
-                    if (history != null)
-                    {
-                        foreach (var m in history)
-                            FilteredMovements.Add(m);
-                    }
+                if (NewMovementEquipment != null)
+                {
+                    await ReloadHistoryAsync(NewMovementEquipment.Id);
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "Ошибка загрузки данных", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async Task ReloadHistoryAsync(int equipmentId)
+        {
+            var history = await MovementContext.GetHistory(equipmentId) ?? new List<MovementReadDto>();
+            var eq = AvailableEquipment.FirstOrDefault(x => x.Id == equipmentId) ?? NewMovementEquipment;
+
+            var roomsById = Rooms.ToDictionary(r => r.Id, r => r.Name);
+            var personsById = ResponsiblePersons.ToDictionary(p => p.Id, p => p.FullName);
+
+            FilteredMovements.Clear();
+            foreach (var m in history.OrderByDescending(x => x.MovedAt))
+            {
+                m.InventoryNumber = eq?.InventoryNumber ?? $"ID:{m.EquipmentId}";
+                m.EquipmentName = eq?.Name ?? string.Empty;
+
+                m.OldRoomDisplay = m.OldRoomId.HasValue && roomsById.TryGetValue(m.OldRoomId.Value, out var oldRoom)
+                    ? oldRoom
+                    : (m.OldRoomId?.ToString() ?? "—");
+
+                m.NewRoomDisplay = m.NewRoomId.HasValue && roomsById.TryGetValue(m.NewRoomId.Value, out var newRoom)
+                    ? newRoom
+                    : (m.NewRoomId?.ToString() ?? "—");
+
+                m.OldMolDisplay = m.OldMolId.HasValue && personsById.TryGetValue(m.OldMolId.Value, out var oldMol)
+                    ? oldMol
+                    : (m.OldMolId?.ToString() ?? "—");
+
+                m.NewMolDisplay = m.NewMolId.HasValue && personsById.TryGetValue(m.NewMolId.Value, out var newMol)
+                    ? newMol
+                    : (m.NewMolId?.ToString() ?? "—");
+
+                FilteredMovements.Add(m);
             }
         }
 
@@ -103,24 +204,33 @@ namespace wpf_equipment_accounting.Pages
                 var dto = new MovementCreateDto
                 {
                     EquipmentId = NewMovementEquipment.Id,
-                    NewRoomId = TargetRoom?.Id,
-                    NewMolId = TargetPerson?.Id,
-                    Basis = MovementComment,
+                    NewRoomId = TargetRoom?.Id ?? NewMovementEquipment.CurrentRoomId,
+                    NewMolId = TargetPerson?.Id ?? NewMovementEquipment.CurrentMolId,
+                    Basis = string.IsNullOrWhiteSpace(MovementComment) ? null : MovementComment.Trim(),
                     UserId = Application.Current.Properties["CurrentUserId"] is int id ? id : (int?)null
                 };
 
                 await MovementContext.Add(dto);
-                MessageBox.Show("Перемещение зафиксировано!");
 
-                var history = await MovementContext.GetHistory(NewMovementEquipment.Id);
-
-                FilteredMovements.Clear();
-
-                if (history != null)
+                if (TargetRoom != null)
                 {
-                    foreach (var m in history)
-                        FilteredMovements.Add(m);
+                    NewMovementEquipment.CurrentRoomId = TargetRoom.Id;
+                    NewMovementEquipment.CurrentRoomNumber = TargetRoom.Name;
                 }
+
+                if (TargetPerson != null)
+                {
+                    NewMovementEquipment.CurrentMolId = TargetPerson.Id;
+                    NewMovementEquipment.CurrentMolFullName = TargetPerson.FullName;
+                }
+
+                OnPropertyChanged(nameof(CurrentLocationText));
+                MovementComment = string.Empty;
+                TargetRoom = null;
+                TargetPerson = null;
+
+                MessageBox.Show("Перемещение зафиксировано!");
+                await ReloadHistoryAsync(NewMovementEquipment.Id);
             }
             catch (Exception ex)
             {

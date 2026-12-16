@@ -52,10 +52,10 @@
                         </DataGridTemplateColumn>
 
                         <DataGridTextColumn Header="Оборудование" Binding="{Binding EquipmentName}" Width="*"/>
-                        <DataGridTextColumn Header="Было (ауд.)" Binding="{Binding OldRoomId}" Width="100"/>
-                        <DataGridTextColumn Header="Стало (ауд.)" Binding="{Binding NewRoomId}" Width="100"/>
-                        <DataGridTextColumn Header="Было (МОЛ)" Binding="{Binding OldMolId}" Width="100"/>
-                        <DataGridTextColumn Header="Стало (МОЛ)" Binding="{Binding NewMolId}" Width="100"/>
+                        <DataGridTextColumn Header="Было (ауд.)" Binding="{Binding OldRoomDisplay}" Width="120"/>
+                        <DataGridTextColumn Header="Стало (ауд.)" Binding="{Binding NewRoomDisplay}" Width="120"/>
+                        <DataGridTextColumn Header="Было (МОЛ)" Binding="{Binding OldMolDisplay}" Width="130"/>
+                        <DataGridTextColumn Header="Стало (МОЛ)" Binding="{Binding NewMolDisplay}" Width="130"/>
                         <DataGridTextColumn Header="Основание" Binding="{Binding Basis}" Width="140"/>
                     </DataGrid.Columns>
                 </DataGrid>
@@ -90,7 +90,7 @@
                                       SelectedItem="{Binding NewMovementEquipment}" DisplayMemberPath="Name" Margin="0,0,0,10"/>
 
                             <TextBlock Grid.Row="2" Text="Текущее расположение" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2"/>
-                            <TextBlock Grid.Row="3" Text="{Binding NewMovementEquipment.CurrentRoomId, StringFormat='Аудитория: {0}', FallbackValue='Выберите позицию выше'}" FontSize="12" Margin="0,0,0,10"/>
+                            <TextBlock Grid.Row="3" Text="{Binding CurrentLocationText}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
                             <TextBlock Grid.Row="4" Text="Новая аудитория" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                             <ComboBox Grid.Row="5" Style="{StaticResource CompactCombo}" ItemsSource="{Binding Rooms}"
