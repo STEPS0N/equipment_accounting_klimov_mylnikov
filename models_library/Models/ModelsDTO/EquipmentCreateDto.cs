@@ -36,5 +36,8 @@ namespace models_library.Models.ModelsDTO
         public string Status { get; set; } = null!;
         public string? ImageUrl { get; set; }
         public string? Comment { get; set; }
+
+        public string CurrentRoomNumber { get; set; } = "Не указана";
+        public string CurrentMolFullName { get; set; } = "Не указан";
     }
 }
