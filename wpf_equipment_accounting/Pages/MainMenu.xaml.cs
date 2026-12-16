@@ -24,7 +24,6 @@ namespace wpf_equipment_accounting.Pages
             InitializeComponent();
 
             bool isAdmin = Application.Current.Properties["CurrentUserRole"]?.ToString() == "Admin";
-
             NavTypesBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
             NavAuditBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
 
