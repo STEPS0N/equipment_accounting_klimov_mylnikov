@@ -1,4 +1,5 @@
 using api_equipment_accounting.DbConfig;
+using api_equipment_accounting.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -37,10 +38,20 @@ builder.Services.AddHttpClient("ExternalAuth", client =>
     client.BaseAddress = new Uri(builder.Configuration["ExternalAuth:BaseUrl"]!);
 });
 
+builder.Services.AddHttpClient<GigaChatImageService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(90);
+})
+.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+{
+    ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+});
+
 var app = builder.Build();
 
 app.UseSwagger();
 app.UseSwaggerUI();
+app.UseStaticFiles();
 
 app.UseCors("AllowAll");
 app.UseAuthorization();

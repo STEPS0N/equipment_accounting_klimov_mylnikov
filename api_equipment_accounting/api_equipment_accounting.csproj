@@ -24,4 +24,8 @@
     <ProjectReference Include="..\models_library\models_library.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\images\equipment\" />
+  </ItemGroup>
+
 </Project>
