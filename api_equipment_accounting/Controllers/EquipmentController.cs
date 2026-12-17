@@ -428,5 +428,43 @@ namespace api_equipment_accounting.Controllers
                 return StatusCode(500, ex.Message);
             }
         }
+
+
+        /// <summary>
+        /// Загрузка фото оборудования с ПК
+        /// </summary>
+        [HttpPost("UploadImage")]
+        [SwaggerOperation(Summary = "Загрузка фото оборудования с ПК")]
+        public async Task<IActionResult> UploadImage(
+            IFormFile file,
+            [FromServices] IWebHostEnvironment env,
+            CancellationToken ct)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest("Файл не выбран.");
+
+            var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+            var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+            if (!allowed.Contains(ext))
+                return BadRequest("Допустимы только изображения: .jpg, .jpeg, .png, .webp");
+
+            if (file.Length > 10 * 1024 * 1024)
+                return BadRequest("Размер файла не должен превышать 10 МБ.");
+
+            var webRoot = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
+            var folder = Path.Combine(webRoot, "images", "equipment");
+            Directory.CreateDirectory(folder);
+
+            var fileName = $"{Guid.NewGuid():N}{ext}";
+            var fullPath = Path.Combine(folder, fileName);
+
+            using (var stream = new FileStream(fullPath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream, ct);
+            }
+
+            var fullUrl = $"{Request.Scheme}://{Request.Host}/images/equipment/{fileName}";
+            return Ok(new { imageUrl = fullUrl });
+        }
     }
 }

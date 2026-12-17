@@ -38,6 +38,12 @@ builder.Services.AddHttpClient("ExternalAuth", client =>
     client.BaseAddress = new Uri(builder.Configuration["ExternalAuth:BaseUrl"]!);
 });
 
+builder.Services.AddHttpClient("ExternalRooms", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ExternalAuth:RoomsBaseUrl"]!);
+    client.Timeout = TimeSpan.FromMinutes(5);
+});
+
 builder.Services.AddHttpClient<GigaChatImageService>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(90);

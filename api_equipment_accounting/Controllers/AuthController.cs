@@ -63,18 +63,19 @@ namespace api_equipment_accounting.Controllers
                 var fullName = ReadField(root, "fullName", "full_name");
                 var position = ReadField(root, "position");
 
-                if (string.IsNullOrWhiteSpace(userId))
+                if (string.IsNullOrWhiteSpace(userId) && string.IsNullOrWhiteSpace(employeeId))
                     return StatusCode(StatusCodes.Status502BadGateway, "Некорректный ответ внешнего API.");
 
-                var parsedUserId = int.TryParse(userId, out var p) ? p : 0;
+                var roleKeyStr = !string.IsNullOrWhiteSpace(employeeId) ? employeeId : userId;
+                var roleKey = int.TryParse(roleKeyStr, out var k) ? k : 0;
 
-                var userRole = await dbContext.UserRoles.FirstOrDefaultAsync(x => x.UserId == parsedUserId);
+                var userRole = await dbContext.UserRoles.FirstOrDefaultAsync(x => x.UserId == roleKey);
                 var role = userRole?.Role ?? "MOL";
 
                 return Ok(new
                 {
-                    userId = parsedUserId,
-                    employeeId,
+                    userId = roleKey,
+                    employeeId = roleKey,
                     login,
                     fullName,
                     position,
@@ -95,7 +96,7 @@ namespace api_equipment_accounting.Controllers
         public async Task<IActionResult> GetEmployees()
         {
             var client = _httpFactory.CreateClient("ExternalAuth");
-            var endpoint = _config["ExternalAuth:EmployeesEndpoint"] ?? "/api/integration/employees";
+            var endpoint = _config["ExternalAuth:EmployeesEndpoint"] ?? "/api/Employees";
 
             try
             {
@@ -115,7 +116,9 @@ namespace api_equipment_accounting.Controllers
                 {
                     var id = ReadField(el, "id", "userId", "employeeId");
                     var fullName = ReadField(el, "fullName", "full_name");
-                    var parsedId = int.TryParse(id, out var p) ? p : 0;
+
+                    if (!int.TryParse(id, out var parsedId) || parsedId == 0)
+                        continue;
 
                     result.Add(new
                     {
@@ -140,7 +143,7 @@ namespace api_equipment_accounting.Controllers
         [SwaggerOperation(Summary = "Список аудиторий")]
         public async Task<IActionResult> GetRooms()
         {
-            var client = _httpFactory.CreateClient("ExternalAuth");
+            var client = _httpFactory.CreateClient("ExternalRooms");
             var endpoint = _config["ExternalAuth:RoomsEndpoint"] ?? "/api/Rooms";
 
             try
@@ -161,9 +164,12 @@ namespace api_equipment_accounting.Controllers
                     var id = ReadField(el, "id");
                     var number = ReadField(el, "number", "name");
 
+                    if (!int.TryParse(id, out var parsedId) || parsedId == 0)
+                        continue;
+
                     result.Add(new
                     {
-                        id = int.TryParse(id, out var parsedId) ? parsedId : 0,
+                        id = parsedId,
                         name = number
                     });
                 }
