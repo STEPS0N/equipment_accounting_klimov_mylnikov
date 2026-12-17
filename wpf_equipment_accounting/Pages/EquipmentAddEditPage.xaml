@@ -70,14 +70,18 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="10"/>
                                 <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="150"/>
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Инвентарный номер *" FontSize="11" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <TextBox Style="{StaticResource SearchBox}" FontFamily="Consolas"
+                                <TextBox x:Name="TxtInventoryNumber" Style="{StaticResource SearchBox}" FontFamily="Consolas"
                                          Text="{Binding Form.InventoryNumber, UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="Латинские буквы, цифры и дефис (3–20 символов)"/>
+                                         PreviewTextInput="InventoryNumber_PreviewTextInput"
+                                         IsEnabled="{Binding IsCreateMode}"
+                                         ToolTip="Введите только цифры (до 6)"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
@@ -96,6 +100,16 @@
                                 <DatePicker Height="34" VerticalContentAlignment="Center"
                                             SelectedDate="{Binding CommissionedDate}"
                                             Background="#FFFFFF" BorderBrush="#95D5B2" BorderThickness="1"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="6">
+                                <TextBlock Text="Статус" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                <ComboBox Height="34" Style="{StaticResource CompactCombo}" SelectedValue="{Binding Form.Status}"
+                                          SelectedValuePath="Tag">
+                                    <ComboBoxItem Content="В эксплуатации" Tag="InUse"/>
+                                    <ComboBoxItem Content="Резерв" Tag="Reserve"/>
+                                    <ComboBoxItem Content="Списано" Tag="WrittenOff"/>
+                                </ComboBox>
                             </StackPanel>
                         </Grid>
 
@@ -169,14 +183,28 @@
                         <TextBlock Text="Фото" FontSize="15" FontWeight="Bold"
                                    Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
 
-                        <Border Height="165" Background="{StaticResource AppBgBrush}"
+                        <Border Height="220" Background="{StaticResource AppBgBrush}"
                                 BorderBrush="#95D5B2" BorderThickness="1" CornerRadius="4"
                                 Margin="0,0,0,10">
-                            <Grid>
-                                <TextBlock Text="Изображение не задано"
-                                           Foreground="{StaticResource TextMutedBrush}"
-                                           FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <Image Source="{Binding Form.ImageUrl}" Stretch="Uniform" Margin="8"/>
+                            <Grid ClipToBounds="True">
+                                <TextBlock Text="Изображение не задано" Foreground="{StaticResource TextMutedBrush}"
+                                           FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Form.ImageUrl}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Form.ImageUrl}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <Image Source="{Binding Form.ImageUrl}" Stretch="UniformToFill"/>
                             </Grid>
                         </Border>
 

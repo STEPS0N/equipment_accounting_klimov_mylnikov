@@ -30,12 +30,11 @@ namespace wpf_equipment_accounting.Pages
         public EquipmentCreateDto Form { get; set; } = new EquipmentCreateDto();
 
         public ObservableCollection<EquipmentTypeReadDto> EquipmentTypes { get; set; } = new ObservableCollection<EquipmentTypeReadDto>();
-        //public ObservableCollection<RoomItem> Rooms { get; set; } = new ObservableCollection<RoomItem>();
         public ObservableCollection<RoomApiDto> Rooms { get; set; } = new ObservableCollection<RoomApiDto>();
-        //public ObservableCollection<ResponsiblePersonItem> ResponsiblePersons { get; set; } = new ObservableCollection<ResponsiblePersonItem>();
         public ObservableCollection<EmployeeApiDto> ResponsiblePersons { get; set; } = new ObservableCollection<EmployeeApiDto>();
 
         public string FormTitle => EditEquipment == null ? "Карточка оборудования" : "Редактирование оборудования";
+        public bool IsCreateMode => EditEquipment == null;
         public DateTime? CommissionedDate
         {
             get => Form.CommissionedAt.HasValue
@@ -101,23 +100,6 @@ namespace wpf_equipment_accounting.Pages
             Form.ImageUrl = equipment.ImageUrl;
             Form.CommissionedAt = equipment.CommissionedAt ?? DateOnly.FromDateTime(DateTime.Today);
         }
-
-        //private void LoadLocalTestLookups()
-        //{
-        //    Rooms.Clear();
-        //    foreach (var room in LocalTestDataStore.Rooms)
-        //        Rooms.Add(room);
-
-        //    ResponsiblePersons.Clear();
-        //    foreach (var person in LocalTestDataStore.ResponsiblePersons)
-        //        ResponsiblePersons.Add(person);
-
-        //    if (!Form.CurrentRoomId.HasValue && Rooms.Count > 0)
-        //        Form.CurrentRoomId = Rooms[0].Id;
-
-        //    if (!Form.CurrentMolId.HasValue && ResponsiblePersons.Count > 0)
-        //        Form.CurrentMolId = ResponsiblePersons[0].Id;
-        //}
 
         private void SeedLocalTestEquipment()
         {
@@ -209,14 +191,43 @@ namespace wpf_equipment_accounting.Pages
             SeedLocalTestEquipment();
         }
 
-        private void GenerateAiPhoto(object sender, RoutedEventArgs e)
+        private async void GenerateAiPhoto(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(Form.ImageUrl))
-                Form.ImageUrl = "pack://application:,,,/Assets/equipment-placeholder.png";
+            if (string.IsNullOrWhiteSpace(Form.Name))
+            {
+                MessageBox.Show("Сначала введите наименование оборудования.", "Проверка данных",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
 
-            Form.ImageSource = models_library.Models.ImageSource.Ai;
+            var btn = sender as Button;
+            if (btn != null)
+            {
+                btn.IsEnabled = false;
+                btn.Content = "Генерация...";
+            }
 
-            RefreshBindings();
+            try
+            {
+                var typeName = EquipmentTypes.FirstOrDefault(t => t.Id == Form.EquipmentTypeId)?.Name;
+                string imageUrl = await EquipmentContext.GenerateAiImage(Form.Name, typeName, Form.Characteristics);
+
+                Form.ImageUrl = imageUrl;
+                Form.ImageSource = models_library.Models.ImageSource.Ai;
+                RefreshBindings();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка генерации фото", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                if (btn != null)
+                {
+                    btn.IsEnabled = true;
+                    btn.Content = "Сгенерировать фото через ИИ";
+                }
+            }
         }
 
         private void Cancel(object sender, RoutedEventArgs e)
@@ -230,20 +241,10 @@ namespace wpf_equipment_accounting.Pages
             string name = (Form.Name ?? string.Empty).Trim();
             string invNumber = (Form.InventoryNumber ?? string.Empty).Trim();
 
-            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(invNumber))
+            if (string.IsNullOrWhiteSpace(name))
             {
                 MessageBox.Show(
-                    "Название и инвентарный номер не могут быть пустыми.",
-                    "Проверка данных",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-                return;
-            }
-
-            if (!Regex.IsMatch(invNumber, @"^[a-zA-Z0-9\-]{3,20}$"))
-            {
-                MessageBox.Show(
-                    "Инвентарный номер должен содержать от 3 до 20 символов (только латинские буквы, цифры и дефис).",
+                    "Название не может быть пустым.",
                     "Проверка данных",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -257,6 +258,68 @@ namespace wpf_equipment_accounting.Pages
                     "Проверка данных",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
+                return;
+            }
+
+            if (EditEquipment == null)
+            {
+                if (invNumber.StartsWith("INV-", StringComparison.OrdinalIgnoreCase))
+                    invNumber = invNumber.Substring(4);
+
+                if (invNumber.Length == 0 || invNumber.Length > 6 || !invNumber.All(char.IsDigit))
+                {
+                    MessageBox.Show(
+                        "Введите до 6 цифр для инвентарного номера (INV- добавится автоматически).",
+                        "Проверка данных",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return;
+                }
+
+                invNumber = "INV-" + invNumber;
+            }
+            else
+            {
+                invNumber = EditEquipment.InventoryNumber;
+            }
+
+            if (!Form.EquipmentTypeId.HasValue)
+            {
+                MessageBox.Show("Выберите тип оборудования.", "Проверка данных", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (!Form.CurrentRoomId.HasValue)
+            {
+                MessageBox.Show("Выберите аудиторию.", "Проверка данных", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (!Form.CurrentMolId.HasValue)
+            {
+                MessageBox.Show("Выберите МОЛ.", "Проверка данных", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (Form.CommissionedAt.HasValue)
+            {
+                var today = DateOnly.FromDateTime(DateTime.Today);
+                if (Form.CommissionedAt.Value > today)
+                {
+                    MessageBox.Show("Дата ввода не может быть в будущем.", "Проверка данных", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(Form.ImageUrl) && Form.ImageUrl.Length > 500)
+            {
+                MessageBox.Show("Ссылка на изображение слишком длинная (макс. 500).", "Проверка данных", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if ((Form.Characteristics?.Length ?? 0) > 2000 || (Form.Comment?.Length ?? 0) > 2000)
+            {
+                MessageBox.Show("Характеристики и комментарий не должны превышать 2000 символов.", "Проверка данных", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -322,6 +385,11 @@ namespace wpf_equipment_accounting.Pages
             {
                 MessageBox.Show(ex.Message, "Ошибка сохранения", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private void InventoryNumber_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            e.Handled = !e.Text.All(char.IsDigit);
         }
     }
 }
