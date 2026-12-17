@@ -251,7 +251,7 @@ namespace wpf_equipment_accounting.Pages
 
             try
             {
-                await EquipmentContext.Delete(SelectedEquipment.Id);
+                await EquipmentContext.Delete(SelectedEquipment.Id, SessionContext.CurrentUserId);
                 MessageBox.Show("Оборудование удалено!");
                 await LoadEquipmentAsync();
             }
