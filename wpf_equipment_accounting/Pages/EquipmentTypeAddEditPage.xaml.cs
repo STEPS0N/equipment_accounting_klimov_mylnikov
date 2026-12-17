@@ -13,6 +13,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using wpf_equipment_accounting.Classes;
 using wpf_equipment_accounting.Classes.Context;
 
 namespace wpf_equipment_accounting.Pages
@@ -71,13 +72,19 @@ namespace wpf_equipment_accounting.Pages
 
             try
             {
+                var dto = new EquipmentTypeCreateDto
+                {
+                    Name = typeName,
+                    UserId = SessionContext.CurrentUserId
+                };
+
                 if (EditTypeId == 0)
                 {
-                    await EquipmentTypeContext.Add(typeName);
+                    await EquipmentTypeContext.Add(dto);
                 }
                 else
                 {
-                    await EquipmentTypeContext.Update(EditTypeId, typeName);
+                    await EquipmentTypeContext.Update(EditTypeId, dto);
                 }
 
                 MessageBox.Show("Тип успешно сохранен!");

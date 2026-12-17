@@ -1,4 +1,5 @@
-﻿using System;
+﻿using models_library.Models.ModelsDTO;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -13,7 +14,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using models_library.Models.ModelsDTO;
+using wpf_equipment_accounting.Classes;
 using wpf_equipment_accounting.Classes.Context;
 
 namespace wpf_equipment_accounting.Pages
@@ -88,7 +89,7 @@ namespace wpf_equipment_accounting.Pages
 
             try
             {
-                await EquipmentTypeContext.Delete(type.Id);
+                await EquipmentTypeContext.Delete(type.Id, SessionContext.CurrentUserId);
                 MessageBox.Show("Тип удален!");
                 await LoadTypesAsync();
             }
