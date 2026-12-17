@@ -1,19 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using models_library.Models;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using models_library.Models;
 using wpf_equipment_accounting.Classes.Context;
 
 namespace wpf_equipment_accounting.Pages
@@ -21,10 +11,30 @@ namespace wpf_equipment_accounting.Pages
     /// <summary>
     /// Логика взаимодействия для AuditLogsPage.xaml
     /// </summary>
-    public partial class AuditLogsPage : Page
+    public partial class AuditLogsPage : Page, INotifyPropertyChanged
     {
+
+        // Добавлена поддержка INotifyPropertyChanged, чтобы при выборе записи в журнале аудита правая панель отображала информацию.
         public ObservableCollection<AuditLog> FilterLogs { get; set; } = new ObservableCollection<AuditLog>();
-        public AuditLog? SelectedLog { get; set; }
+        
+        private AuditLog? _selectedLog;
+
+        public AuditLog? SelectedLog
+        {
+            get => _selectedLog;
+            set
+            {
+                _selectedLog = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
 
         public AuditLogsPage()
         {

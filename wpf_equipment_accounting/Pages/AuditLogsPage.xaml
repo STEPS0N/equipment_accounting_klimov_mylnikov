@@ -39,7 +39,7 @@
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="3">
-                <DataGrid Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilteredLogs}" SelectedItem="{Binding SelectedLog}">
+                <DataGrid Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilterLogs}" SelectedItem="{Binding SelectedLog}">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Время" Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy HH:mm:ss}" Width="145"/>
                         <DataGridTextColumn Header="Действие" Binding="{Binding Action}" Width="150"/>
