@@ -24,7 +24,7 @@ namespace wpf_equipment_accounting.Pages
     public partial class QrCodePage : Page
     {
         public string? InventoryNumber { get; set; }
-        public string? Name { get; set; }
+        public string? EquipmentName { get; set; }
         public ImageSource? QrCodeImage { get; set; }
 
         public QrCodePage()
@@ -36,16 +36,22 @@ namespace wpf_equipment_accounting.Pages
         public QrCodePage(EquipmentReadDto equipment) : this()
         {
             InventoryNumber = equipment.InventoryNumber;
-            Name = equipment.Name;
+            EquipmentName = equipment.Name;
             GenerateQr(equipment.InventoryNumber);
+
+            DataContext = null;
+            DataContext = this;
         }
 
         private void GenerateQr(string inventoryNumber)
         {
             try
             {
+                string baseUrl = "http://192.168.100.7:5000/api/Equipment/view/";
+                string url = baseUrl + inventoryNumber;
+
                 using var qrGenerator = new QRCodeGenerator();
-                using var qrCodeData = qrGenerator.CreateQrCode(inventoryNumber, QRCodeGenerator.ECCLevel.Q);
+                using var qrCodeData = qrGenerator.CreateQrCode(url, QRCodeGenerator.ECCLevel.Q);
                 using var qrCode = new XamlQRCode(qrCodeData);
                 QrCodeImage = qrCode.GetGraphic(20);
             }
