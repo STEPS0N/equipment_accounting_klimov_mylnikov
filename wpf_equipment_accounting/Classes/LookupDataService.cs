@@ -70,7 +70,7 @@ namespace wpf_equipment_accounting.Classes
                     .ToList();
             }
 
-            var url = ExternalAuthConfig.BuildUrl(ExternalAuthConfig.RoomsEndpoint);
+            var url = ExternalAuthConfig.BuildRoomsUrl();
             var response = await _httpClient.GetAsync(url);
             var body = await response.Content.ReadAsStringAsync();
 
@@ -131,8 +131,15 @@ namespace wpf_equipment_accounting.Classes
             var list = equipments.ToList();
             await EnsureLoadedAsync(forceRefresh);
 
-            var roomsById = _roomsCache.ToDictionary(r => r.Id, r => r.Number);
-            var employeesById = _employeesCache.ToDictionary(e => e.Id, e => e.FullName);
+            var roomsById = _roomsCache
+                .Where(r => r.Id != 0)
+                .GroupBy(r => r.Id)
+                .ToDictionary(g => g.Key, g => g.First().Number);
+
+            var employeesById = _employeesCache
+                .Where(e => e.Id != 0)
+                .GroupBy(e => e.Id)
+                .ToDictionary(g => g.Key, g => g.First().FullName);
 
             foreach (var item in list)
             {
