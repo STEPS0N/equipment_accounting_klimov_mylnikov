@@ -16,6 +16,8 @@ namespace models_library.Models.ModelsDTO
         public int? CurrentRoomId { get; set; }
         public int? CurrentMolId { get; set; }
         public DateOnly? CommissionedAt { get; set; }
+        // Добавил статусы в классы DTO
+        public string Status { get; set; } = null!;
         public string? ImageUrl { get; set; }
         public ImageSource ImageSource { get; set; } = ImageSource.None;
         public string? Comment { get; set; }
