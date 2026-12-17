@@ -26,11 +26,11 @@ namespace wpf_equipment_accounting.Classes.Context
             }
         }
 
-        public static async Task<bool> Add(string name)
+        public static async Task<bool> Add(EquipmentTypeCreateDto dto)
         {
             using (HttpClient client = new HttpClient())
             {
-                var json = JsonConvert.SerializeObject(new { name });
+                var json = JsonConvert.SerializeObject(dto);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
                 var response = await client.PostAsync(url + "EquipmentType/Add", content);
@@ -46,11 +46,11 @@ namespace wpf_equipment_accounting.Classes.Context
             }
         }
 
-        public static async Task<bool> Update(int id, string name)
+        public static async Task<bool> Update(int id, EquipmentTypeCreateDto dto)
         {
             using (HttpClient client = new HttpClient())
             {
-                var json = JsonConvert.SerializeObject(new { name });
+                var json = JsonConvert.SerializeObject(dto);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
                 var response = await client.PutAsync(url + $"EquipmentType/Update/{id}", content);
@@ -69,11 +69,11 @@ namespace wpf_equipment_accounting.Classes.Context
             }
         }
 
-        public static async Task<bool> Delete(int id)
+        public static async Task<bool> Delete(int id, int? userId)
         {
             using (HttpClient client = new HttpClient())
             {
-                var response = await client.DeleteAsync(url + $"EquipmentType/Delete/{id}");
+                var response = await client.DeleteAsync(url + $"EquipmentType/Delete/{id}?userId={userId}");
                 var responseBody = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)

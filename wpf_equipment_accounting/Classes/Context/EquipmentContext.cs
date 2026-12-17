@@ -225,7 +225,9 @@ namespace wpf_equipment_accounting.Classes.Context
             }
         }
 
-        public static async Task<bool> Delete(int id)
+        // Добавил id пользователя в запрос для просмотра кто удалил в логировании
+
+        public static async Task<bool> Delete(int id, int? userId)
         {
             if (LocalTestDataStore.UseLocalTestData)
             {
@@ -239,7 +241,7 @@ namespace wpf_equipment_accounting.Classes.Context
 
             using (HttpClient client = new HttpClient())
             {
-                var response = await client.DeleteAsync(url + $"Equipment/Delete/{id}");
+                var response = await client.DeleteAsync(url + $"Equipment/Delete/{id}?userId={userId}");
                 var responseBody = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)
@@ -269,6 +271,36 @@ namespace wpf_equipment_accounting.Classes.Context
                 ImageUrl = item.ImageUrl,
                 Comment = item.Comment
             };
+        }
+
+        public static async Task<string> GenerateAiImage(string name, string? equipmentTypeName, string? characteristics)
+        {
+            using (HttpClient client = new HttpClient { Timeout = TimeSpan.FromSeconds(90) })
+            {
+                var dto = new GenerateImageRequestDto
+                {
+                    Name = name,
+                    EquipmentTypeName = equipmentTypeName,
+                    Characteristics = characteristics
+                };
+
+                var json = JsonConvert.SerializeObject(dto);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                var response = await client.PostAsync(url + "Equipment/GenerateImage", content);
+                var responseBody = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = JsonConvert.DeserializeObject<GenerateImageResponseDto>(responseBody);
+                    if (result != null && !string.IsNullOrWhiteSpace(result.ImageUrl))
+                        return result.ImageUrl;
+
+                    throw new Exception("Сервер не вернул ссылку на изображение.");
+                }
+
+                throw new Exception($"Ошибка генерации фото: {(int)response.StatusCode} — {responseBody}");
+            }
         }
     }
 }
