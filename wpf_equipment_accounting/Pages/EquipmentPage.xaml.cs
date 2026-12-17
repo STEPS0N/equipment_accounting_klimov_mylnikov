@@ -1,8 +1,11 @@
-﻿using models_library.Models.ModelsDTO;
+﻿using ClosedXML.Excel;
+using Microsoft.Win32;
+using models_library.Models.ModelsDTO;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -201,7 +204,79 @@ namespace wpf_equipment_accounting.Pages
 
         private void ExportExcel(object sender, RoutedEventArgs e)
         {
+            var items = FilteredEquipment.ToList();
+            if (items.Count == 0)
+            {
+                MessageBox.Show("Нет данных для экспорта.", "Экспорт", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "Excel (*.xlsx)|*.xlsx",
+                FileName = $"Оборудование_{DateTime.Now:yyyyMMdd_HHmm}.xlsx"
+            };
+
+            if (dialog.ShowDialog() != true) return;
+
+            using var wb = new ClosedXML.Excel.XLWorkbook();
+            var ws = wb.Worksheets.Add("Оборудование");
+
+            string[] headers =
+            {
+                "Инв. №", "Наименование", "Тип", "Дата ввода",
+                "Состояние", "Аудитория", "МОЛ", "Характеристики", "Комментарий"
+            };
+
+            for (int i = 0; i < headers.Length; i++)
+                ws.Cell(1, i + 1).Value = headers[i];
+
+            var headerRange = ws.Range(1, 1, 1, headers.Length);
+            headerRange.Style.Font.Bold = true;
+            headerRange.Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml("#D8F3DC");
+            headerRange.Style.Alignment.Horizontal = ClosedXML.Excel.XLAlignmentHorizontalValues.Center;
+            headerRange.Style.Border.BottomBorder = ClosedXML.Excel.XLBorderStyleValues.Thin;
+
+            int row = 2;
+            foreach (var eq in items)
+            {
+                ws.Cell(row, 1).Value = eq.InventoryNumber;
+                ws.Cell(row, 2).Value = eq.Name;
+                ws.Cell(row, 3).Value = eq.EquipmentTypeName;
+                ws.Cell(row, 4).Value = eq.CommissionedAt?.ToString("dd.MM.yyyy") ?? "";
+                ws.Cell(row, 5).Value = StatusToRu(eq.Status);
+                ws.Cell(row, 6).Value = eq.CurrentRoomNumber;
+                ws.Cell(row, 7).Value = eq.CurrentMolFullName;
+                ws.Cell(row, 8).Value = eq.Characteristics;
+                ws.Cell(row, 9).Value = eq.Comment;
+
+                ws.Cell(row, 1).Style.Font.FontName = "Consolas";
+                ws.Cell(row, 4).Style.Alignment.Horizontal = ClosedXML.Excel.XLAlignmentHorizontalValues.Center;
+                ws.Cell(row, 5).Style.Alignment.Horizontal = ClosedXML.Excel.XLAlignmentHorizontalValues.Center;
+
+                row++;
+            }
+
+            var dataRange = ws.Range(1, 1, row - 1, headers.Length);
+            dataRange.Style.Border.InsideBorder = ClosedXML.Excel.XLBorderStyleValues.Thin;
+            dataRange.Style.Border.OutsideBorder = ClosedXML.Excel.XLBorderStyleValues.Thin;
+
+            ws.SheetView.FreezeRows(1);
+            ws.Range(1, 1, row - 1, headers.Length).SetAutoFilter();
+            ws.Columns().AdjustToContents();
+
+            wb.SaveAs(dialog.FileName);
+
+            MessageBox.Show("Отчёт сохранён.", "Экспорт", MessageBoxButton.OK, MessageBoxImage.Information);
         }
+
+        private static string StatusToRu(string? status) => status switch
+        {
+            "InUse" => "В эксплуатации",
+            "Reserve" => "Резерв",
+            "WrittenOff" => "Списано",
+            _ => status ?? ""
+        };
 
         private void ResetFilters(object sender, RoutedEventArgs e)
         {

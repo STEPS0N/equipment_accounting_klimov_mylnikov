@@ -165,13 +165,17 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
                                 <TextBox Grid.Column="0" Style="{StaticResource SearchBox}"
                                          Text="{Binding Form.ImageUrl, UpdateSourceTrigger=PropertyChanged}"
                                          ToolTip="Путь или ссылка на изображение позиции"/>
                                 <Button Grid.Column="2" Style="{StaticResource WhiteBtn}"
-                                        Content="Сгенерировать фото через ИИ" Click="GenerateAiPhoto"/>
+                                        Content="Выбрать фото" Click="SelectPhoto"/>
+                                <Button Grid.Column="4" Style="{StaticResource WhiteBtn}"
+                                        Content="Сгенерировать через ИИ" Click="GenerateAiPhoto"/>
                             </Grid>
                         </StackPanel>
                     </Grid>
@@ -183,7 +187,7 @@
                         <TextBlock Text="Фото" FontSize="15" FontWeight="Bold"
                                    Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
 
-                        <Border Height="220" Background="{StaticResource AppBgBrush}"
+                        <Border Height="280" Background="{StaticResource AppBgBrush}"
                                 BorderBrush="#95D5B2" BorderThickness="1" CornerRadius="4"
                                 Margin="0,0,0,10">
                             <Grid ClipToBounds="True">

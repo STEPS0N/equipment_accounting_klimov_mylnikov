@@ -33,6 +33,8 @@ namespace wpf_equipment_accounting.Pages
         public ObservableCollection<RoomApiDto> Rooms { get; set; } = new ObservableCollection<RoomApiDto>();
         public ObservableCollection<EmployeeApiDto> ResponsiblePersons { get; set; } = new ObservableCollection<EmployeeApiDto>();
 
+        private string? _pendingLocalImagePath;
+
         public string FormTitle => EditEquipment == null ? "Карточка оборудования" : "Редактирование оборудования";
         public bool IsCreateMode => EditEquipment == null;
         public DateTime? CommissionedDate
@@ -212,6 +214,7 @@ namespace wpf_equipment_accounting.Pages
                 var typeName = EquipmentTypes.FirstOrDefault(t => t.Id == Form.EquipmentTypeId)?.Name;
                 string imageUrl = await EquipmentContext.GenerateAiImage(Form.Name, typeName, Form.Characteristics);
 
+                _pendingLocalImagePath = null;
                 Form.ImageUrl = imageUrl;
                 Form.ImageSource = models_library.Models.ImageSource.Ai;
                 RefreshBindings();
@@ -353,6 +356,13 @@ namespace wpf_equipment_accounting.Pages
 
             try
             {
+                if (!string.IsNullOrWhiteSpace(_pendingLocalImagePath))
+                {
+                    Form.ImageUrl = await EquipmentContext.UploadImage(_pendingLocalImagePath);
+                    Form.ImageSource = models_library.Models.ImageSource.User;
+                    _pendingLocalImagePath = null;
+                }
+
                 if (EditEquipment == null)
                 {
                     await EquipmentContext.Add(Form);
@@ -390,6 +400,23 @@ namespace wpf_equipment_accounting.Pages
         private void InventoryNumber_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             e.Handled = !e.Text.All(char.IsDigit);
+        }
+
+        private void SelectPhoto(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Выберите фото оборудования",
+                Filter = "Изображения (*.jpg;*.jpeg;*.png;*.webp)|*.jpg;*.jpeg;*.png;*.webp"
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                _pendingLocalImagePath = dialog.FileName;
+                Form.ImageUrl = dialog.FileName;
+                Form.ImageSource = models_library.Models.ImageSource.User;
+                RefreshBindings();
+            }
         }
     }
 }
