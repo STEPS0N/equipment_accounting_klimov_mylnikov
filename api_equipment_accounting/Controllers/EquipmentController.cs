@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Annotations;
 using models_library.Models.ModelsDTO;
 using models_library.Models;
+using api_equipment_accounting.Services;
 
 namespace api_equipment_accounting.Controllers
 {
@@ -141,9 +142,9 @@ namespace api_equipment_accounting.Controllers
                 return BadRequest(new { message = "Название и инвентарный номер не могут быть пустыми." });
             }
 
-            if (!Regex.IsMatch(dto.InventoryNumber, @"^[a-zA-Z0-9\-]{3,20}$"))
+            if (!Regex.IsMatch(dto.InventoryNumber, @"^INV-\d{1,6}$"))
             {
-                return BadRequest(new { message = "Инвентарный номер должен содержать от 3 до 20 символов (только латинские буквы, цифры и дефис)." });
+                return BadRequest(new { message = "Инвентарный номер должен быть в формате INV- и до 6 цифр." });
             }
 
             if (dto.Name.Length > 200)
@@ -170,6 +171,7 @@ namespace api_equipment_accounting.Controllers
                 CurrentRoomId = dto.CurrentRoomId,
                 CurrentMolId = dto.CurrentMolId,
                 CommissionedAt = dto.CommissionedAt,
+                Status = Enum.TryParse<EquipmentStatus>(dto.Status, true, out var st) ? st : EquipmentStatus.InUse,
                 ImageUrl = dto.ImageUrl,
                 ImageSource = dto.ImageSource,
                 Comment = dto.Comment
@@ -266,6 +268,8 @@ namespace api_equipment_accounting.Controllers
             equipment.EquipmentTypeId = dto.EquipmentTypeId;
             equipment.Characteristics = dto.Characteristics;
             equipment.CommissionedAt = dto.CommissionedAt;
+            if (!string.IsNullOrWhiteSpace(dto.Status) && Enum.TryParse<EquipmentStatus>(dto.Status, true, out var st))
+                equipment.Status = st;
             equipment.ImageUrl = dto.ImageUrl;
             equipment.ImageSource = dto.ImageSource;
             equipment.Comment = dto.Comment;
@@ -327,8 +331,10 @@ namespace api_equipment_accounting.Controllers
         [SwaggerOperation(Summary = "Удалить оборудование по ID")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult> Delete(int id)
+        public async Task<ActionResult> Delete(int id, [FromQuery] int? userId)
         {
+            // Добавил id пользователя в запрос для просмотра кто удалил в логировании
+
             var equipment = await dbContext.Equipment.FindAsync(id);
 
             if (equipment == null)
@@ -347,12 +353,80 @@ namespace api_equipment_accounting.Controllers
                 Action = "DELETE_EQUIPMENT",
                 EntityType = "Equipment",
                 EntityId = id,
+                UserId = userId,
                 Details = $"Удалено оборудование: {equipmentName} (Инв: {equipmentInv})",
                 CreatedAt = DateTime.UtcNow
             });
             await dbContext.SaveChangesAsync();
 
             return Ok(new { message = "Оборудование успешно удалено" });
+        }
+
+        // Добавил endpoint для возврата ответа об оборудовании при сканировании qr
+
+        /// <summary>
+        /// Получение информации по QR
+        /// </summary>
+        /// <response code="200">Успешно.</response>
+        /// <response code="404">Не найдено. Заданное оборудования по текущему ID не найдено.</response>
+        [HttpGet("view/{inventoryNumber}")]
+        [SwaggerOperation(Summary = "HTML-страница оборудования для QR")]
+        public async Task<IActionResult> ViewByInventoryNumber(string inventoryNumber)
+        {
+            var eq = await dbContext.Equipment
+                .Include(e => e.EquipmentType)
+                .FirstOrDefaultAsync(e => e.InventoryNumber == inventoryNumber);
+
+            if (eq == null)
+                return Content("<h2>Оборудование не найдено</h2>", "text/html; charset=utf-8");
+
+            var imgHtml = string.IsNullOrEmpty(eq.ImageUrl)
+                ? ""
+                : $"<img src='{eq.ImageUrl}' style='width:100%;border-radius:10px;margin-bottom:15px;' />";
+
+            var html = $@"
+                <html>
+                <head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'></head>
+                <body style='font-family:Arial;padding:20px;background:#f4f4f9;'>
+                  <div style='background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.2);'>
+                    {imgHtml}
+                    <h2>{eq.Name}</h2>
+                    <p><b>Инв. номер:</b> {eq.InventoryNumber}</p>
+                    <p><b>Тип:</b> {eq.EquipmentType?.Name ?? "Не указан"}</p>
+                    <p><b>Характеристики:</b> {eq.Characteristics ?? "Нет данных"}</p>
+                    <p><b>Статус:</b> {eq.Status}</p>
+                  </div>
+                </body>
+                </html>";
+
+            return Content(html, "text/html; charset=utf-8");
+        }
+
+
+        /// <summary>
+        /// Генерация фото
+        /// </summary>
+        /// <response code="200">Успешно.</response>
+        /// <response code="500">Ошибка сервера. Картинка не сгенерирована.</response>
+        [HttpPost("GenerateImage")]
+        [SwaggerOperation(Summary = "Генерация картинки для оборудования")]
+        public async Task<IActionResult> GenerateImage([FromBody] GenerateImageRequestDto dto, [FromServices] GigaChatImageService gigaChat, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Name))
+                return BadRequest("Укажите наименование оборудования для генерации фото.");
+
+            try
+            {
+                var relativePath = await gigaChat.GenerateAndSaveImageAsync(
+                    dto.Name, dto.EquipmentTypeName, dto.Characteristics, ct);
+
+                var fullUrl = $"{Request.Scheme}://{Request.Host}{relativePath}";
+                return Ok(new { imageUrl = fullUrl });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
         }
     }
 }

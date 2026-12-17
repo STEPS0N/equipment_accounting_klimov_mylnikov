@@ -112,6 +112,7 @@ namespace api_equipment_accounting.Controllers
                 Action = "CREATE_TYPE",
                 EntityType = "EquipmentType",
                 EntityId = type.Id,
+                UserId = dto.UserId,
                 Details = $"Добавлен новый тип оборудования: {type.Name}",
                 CreatedAt = DateTime.UtcNow
             });
@@ -160,6 +161,7 @@ namespace api_equipment_accounting.Controllers
                 Action = "UPDATE_TYPE",
                 EntityType = "EquipmentType",
                 EntityId = type.Id,
+                UserId = dto.UserId,
                 Details = $"Обновлен тип оборудования: {type.Name}",
                 CreatedAt = DateTime.UtcNow
             });
@@ -180,7 +182,7 @@ namespace api_equipment_accounting.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult> Delete(int id)
+        public async Task<ActionResult> Delete(int id, [FromQuery] int? userId)
         {
             var type = await dbContext.EquipmentTypes.FindAsync(id);
 
@@ -202,6 +204,7 @@ namespace api_equipment_accounting.Controllers
                 Action = "DELETE_TYPE",
                 EntityType = "EquipmentType",
                 EntityId = id,
+                UserId = userId,
                 Details = $"Удален тип оборудования: {type.Name}",
                 CreatedAt = DateTime.UtcNow
             });
