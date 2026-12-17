@@ -1,6 +1,7 @@
 ﻿using models_library.Models;
 using models_library.Models.ModelsDTO;
 using Newtonsoft.Json;
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -300,6 +301,31 @@ namespace wpf_equipment_accounting.Classes.Context
                 }
 
                 throw new Exception($"Ошибка генерации фото: {(int)response.StatusCode} — {responseBody}");
+            }
+        }
+
+        public static async Task<string> UploadImage(string localFilePath)
+        {
+            using (HttpClient client = new HttpClient { Timeout = TimeSpan.FromSeconds(60) })
+            using (var form = new MultipartFormDataContent())
+            using (var fileStream = File.OpenRead(localFilePath))
+            {
+                var fileContent = new StreamContent(fileStream);
+                form.Add(fileContent, "file", Path.GetFileName(localFilePath));
+
+                var response = await client.PostAsync(url + "Equipment/UploadImage", form);
+                var responseBody = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = JsonConvert.DeserializeObject<GenerateImageResponseDto>(responseBody);
+                    if (result != null && !string.IsNullOrWhiteSpace(result.ImageUrl))
+                        return result.ImageUrl;
+
+                    throw new Exception("Сервер не вернул ссылку на загруженное изображение.");
+                }
+
+                throw new Exception($"Ошибка загрузки фото: {(int)response.StatusCode} — {responseBody}");
             }
         }
     }
