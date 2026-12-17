@@ -15,6 +15,7 @@ namespace models_library.Models.ModelsDTO
         public int? CurrentRoomId { get; set; }
         public int? CurrentMolId { get; set; }
         public DateOnly? CommissionedAt { get; set; }
+        public string? Status { get; set; }
         public string? ImageUrl { get; set; }
         public Models.ImageSource ImageSource { get; set; } = Models.ImageSource.None;
         public string? Comment { get; set; }
