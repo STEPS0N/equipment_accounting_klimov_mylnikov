@@ -36,6 +36,9 @@ namespace api_equipment_accounting.Controllers
                 return BadRequest(new { message = "Оборудование с таким ID не найдено." });
             }
 
+            if (dto.NewMolId is <= 0)
+                return BadRequest(new { message = "ID МОЛ должен быть положительным." });
+
             if (dto.NewRoomId == null && dto.NewMolId == null)
             {
                 return BadRequest(new { message = "Необходимо указать новую аудиторию или нового МОЛ." });

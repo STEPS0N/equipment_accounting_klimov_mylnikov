@@ -48,6 +48,12 @@ namespace wpf_equipment_accounting.Pages
         {
             InitializeComponent();
             DataContext = this;
+            CmbMol.SelectionChanged += (_, _) =>
+            {
+                // При обновлении справочника WPF временно снимает выделение.
+                if (CmbMol.SelectedItem is EmployeeApiDto person)
+                    Form.CurrentMolId = person.Id;
+            };
 
             Form.CommissionedAt = DateOnly.FromDateTime(DateTime.Today);
 
@@ -124,7 +130,7 @@ namespace wpf_equipment_accounting.Pages
 
             if (Form.CurrentMolId.HasValue)
                 CmbMol.SelectedValue = Form.CurrentMolId.Value;
-            else if (ResponsiblePersons.Count > 0)
+            else if (IsCreateMode && ResponsiblePersons.Count > 0)
                 CmbMol.SelectedValue = ResponsiblePersons[0].Id;
 
             if (!string.IsNullOrWhiteSpace(Form.Status))
@@ -162,7 +168,7 @@ namespace wpf_equipment_accounting.Pages
             if (!Form.CurrentRoomId.HasValue && Rooms.Count > 0)
                 Form.CurrentRoomId = Rooms[0].Id;
 
-            if (!Form.CurrentMolId.HasValue && ResponsiblePersons.Count > 0)
+            if (IsCreateMode && !Form.CurrentMolId.HasValue && ResponsiblePersons.Count > 0)
                 Form.CurrentMolId = ResponsiblePersons[0].Id;
 
             Form.CommissionedAt ??= DateOnly.FromDateTime(DateTime.Today);
@@ -249,7 +255,7 @@ namespace wpf_equipment_accounting.Pages
             // забираем выбранные значения из ComboBox
             Form.EquipmentTypeId = CmbType.SelectedValue as int?;
             Form.CurrentRoomId = CmbRoom.SelectedValue as int?;
-            Form.CurrentMolId = CmbMol.SelectedValue as int?;
+            Form.CurrentMolId = (CmbMol.SelectedItem as EmployeeApiDto)?.Id;
             Form.Status = CmbStatus.SelectedValue?.ToString() ?? "InUse";
 
             string name = (Form.Name ?? string.Empty).Trim();
@@ -298,7 +304,7 @@ namespace wpf_equipment_accounting.Pages
                 return;
             }
 
-            if (!Form.CurrentMolId.HasValue)
+            if (Form.CurrentMolId is null or <= 0)
             {
                 MessageBox.Show("Выберите МОЛ.", "Проверка данных", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
@@ -380,6 +386,28 @@ namespace wpf_equipment_accounting.Pages
                     };
 
                     await EquipmentContext.Update(EditEquipment.Id, update);
+                    if (EditEquipment.CurrentMolId != update.CurrentMolId)
+                    {
+                        EquipmentReadDto? saved;
+                        try
+                        {
+                            saved = await EquipmentContext.GetById(EditEquipment.Id);
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Не удалось проверить МОЛ после сохранения. {ex.Message}",
+                                "Проверка сохранения", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
+                        }
+
+                        if (saved == null || saved.CurrentMolId != update.CurrentMolId)
+                        {
+                            MessageBox.Show($"Смена МОЛ не подтверждена. Выбран ID {update.CurrentMolId}, " +
+                                $"сервер вернул {saved?.CurrentMolId?.ToString() ?? "пустое значение"}.",
+                                "Проверка сохранения", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
+                        }
+                    }
                 }
 
                 MessageBox.Show("Сохранено!", "Успешно", MessageBoxButton.OK, MessageBoxImage.Information);

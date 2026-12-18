@@ -18,8 +18,19 @@ namespace wpf_equipment_accounting.Classes
 
     public class EmployeeApiDto
     {
-        public int Id { get; set; }
+        private int _id;
+        [JsonProperty("employeeId")] private int? EmployeeId { get; set; }
+        [JsonProperty("employee_id")] private int? EmployeeIdSnake { get; set; }
+        [JsonProperty("userId")] private int? UserId { get; set; }
+        [JsonProperty("user_id")] private int? UserIdSnake { get; set; }
+
+        public int Id
+        {
+            get => EmployeeId ?? EmployeeIdSnake ?? (_id > 0 ? _id : UserId ?? UserIdSnake ?? 0);
+            set => _id = value;
+        }
         public string FullName { get; set; } = string.Empty;
+        [JsonProperty("full_name")] private string NameSnake { set => FullName = value; }
     }
 
     public static class LookupDataService
@@ -96,11 +107,18 @@ namespace wpf_equipment_accounting.Classes
             if (!response.IsSuccessStatusCode)
                 throw new Exception($"Ошибка получения сотрудников ({url}): {(int)response.StatusCode} — {body}");
 
-            return JsonConvert.DeserializeObject<List<EmployeeApiDto>>(body) ?? new List<EmployeeApiDto>();
+            var employees = JsonConvert.DeserializeObject<List<EmployeeApiDto>>(body) ?? new List<EmployeeApiDto>();
+            if (employees.Count > 0 && employees.All(e => e.Id <= 0))
+                throw new Exception("Справочник сотрудников не вернул положительных ID. Проверьте поля ответа /api/Employees.");
+
+            return employees.Where(e => e.Id > 0).ToList();
         }
 
         public static async Task<EmployeeApiDto?> GetEmployeeByIdAsync(int id)
         {
+            if (id <= 0)
+                return null;
+
             if (LocalTestDataStore.UseLocalTestData)
             {
                 var p = LocalTestDataStore.ResponsiblePersons.FirstOrDefault(x => x.Id == id);
@@ -120,7 +138,9 @@ namespace wpf_equipment_accounting.Classes
 
             var body = await response.Content.ReadAsStringAsync();
             var emp = JsonConvert.DeserializeObject<EmployeeApiDto>(body);
-            if (emp != null && _employeesCache.All(e => e.Id != emp.Id))
+            if (emp == null || emp.Id != id)
+                return null;
+            if (_employeesCache.All(e => e.Id != emp.Id))
                 _employeesCache.Add(emp);
 
             return emp;
@@ -154,7 +174,7 @@ namespace wpf_equipment_accounting.Classes
                     item.CurrentRoomNumber = "Не указана";
                 }
 
-                if (item.CurrentMolId.HasValue)
+                if (item.CurrentMolId is > 0)
                 {
                     if (employeesById.TryGetValue(item.CurrentMolId.Value, out var fullName)
                         && !string.IsNullOrWhiteSpace(fullName))

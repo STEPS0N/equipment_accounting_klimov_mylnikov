@@ -246,7 +246,8 @@ namespace wpf_equipment_accounting.Pages
                 {
                     EquipmentId = NewMovementEquipment.Id,
                     NewRoomId = TargetRoom?.Id ?? NewMovementEquipment.CurrentRoomId,
-                    NewMolId = TargetPerson?.Id ?? NewMovementEquipment.CurrentMolId,
+                    NewMolId = TargetPerson?.Id ?? (NewMovementEquipment.CurrentMolId is > 0
+                        ? NewMovementEquipment.CurrentMolId : (int?)null),
                     Basis = string.IsNullOrWhiteSpace(MovementComment) ? null : MovementComment.Trim(),
                     UserId = SessionContext.CurrentUserId
                 };

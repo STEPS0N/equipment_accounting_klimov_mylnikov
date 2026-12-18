@@ -147,6 +147,9 @@ namespace api_equipment_accounting.Controllers
                 return BadRequest(new { message = "Инвентарный номер должен быть в формате INV- и до 6 цифр." });
             }
 
+            if (dto.CurrentMolId is <= 0)
+                return BadRequest(new { message = "ID МОЛ должен быть положительным." });
+
             if (dto.Name.Length > 200)
             {
                 return BadRequest(new { message = "Название не должно превышать 200 символов." });
@@ -250,6 +253,9 @@ namespace api_equipment_accounting.Controllers
             {
                 return BadRequest(new { message = "Название оборудования не может быть пустым." });
             }
+
+            if (dto.CurrentMolId is <= 0)
+                return BadRequest(new { message = "ID МОЛ должен быть положительным." });
 
             if (dto.Name.Length > 200)
             {
