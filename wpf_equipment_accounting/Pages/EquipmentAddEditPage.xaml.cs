@@ -59,7 +59,8 @@ namespace wpf_equipment_accounting.Pages
 
             Loaded += async (s, e) =>
             {
-                LoadingOverlay.Visibility = Visibility.Visible;
+                BusyText.Text = "Загрузка данных...";
+                BusyOverlay.Visibility = Visibility.Visible;
                 try
                 {
                     await LoadLookupsAsync();
@@ -68,7 +69,7 @@ namespace wpf_equipment_accounting.Pages
                 }
                 finally
                 {
-                    LoadingOverlay.Visibility = Visibility.Collapsed;
+                    BusyOverlay.Visibility = Visibility.Collapsed;
                 }
             };
         }
@@ -220,12 +221,8 @@ namespace wpf_equipment_accounting.Pages
                 return;
             }
 
-            var btn = sender as Button;
-            if (btn != null)
-            {
-                btn.IsEnabled = false;
-                btn.Content = "Генерация...";
-            }
+            BusyText.Text = "Генерация изображения...";
+            BusyOverlay.Visibility = Visibility.Visible;
 
             try
             {
@@ -243,11 +240,8 @@ namespace wpf_equipment_accounting.Pages
             }
             finally
             {
-                if (btn != null)
-                {
-                    btn.IsEnabled = true;
-                    btn.Content = "Сгенерировать фото через ИИ";
-                }
+                BusyOverlay.Visibility = Visibility.Collapsed;
+                BusyText.Text = "Загрузка данных...";
             }
         }
 

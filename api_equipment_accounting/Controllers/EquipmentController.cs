@@ -429,9 +429,9 @@ namespace api_equipment_accounting.Controllers
                 var fullUrl = $"{Request.Scheme}://{Request.Host}{relativePath}";
                 return Ok(new { imageUrl = fullUrl });
             }
-            catch (Exception ex)
+            catch (InvalidOperationException ex)
             {
-                return StatusCode(500, ex.Message);
+                return BadRequest(new { message = ex.Message });
             }
         }
 

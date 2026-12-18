@@ -7,6 +7,17 @@ namespace api_equipment_accounting.Services
 {
     public class GigaChatImageService
     {
+        private static readonly string[] AllowedKeywords =
+        {
+            "компьютер", "ноутбук", "моноблок", "системный блок", "монитор", "проектор",
+            "принтер", "мфу", "сканер", "клавиатура", "мышь", "роутер", "коммутатор",
+            "сервер", "ибп", "кабель", "камера", "видеокамера", "микрофон", "колонк",
+            "доска", "интерактив", "планшет", "телефон", "консоль", "приставка",
+            "телевизор", "экран", "штатив", "штатив", "адаптер", "зарядн", "док-станц",
+            "картридж", "тонер", "диск", "ssd", "hdd", "флеш", "осциллограф", "датчик",
+            "станок", "лаборатор", "оборудован", "техник", "устройств", "прибор"
+        };
+
         private readonly HttpClient _http;
         private readonly IConfiguration _config;
         private readonly IWebHostEnvironment _env;
@@ -63,12 +74,11 @@ namespace api_equipment_accounting.Services
             }
         }
 
-        public async Task<string> GenerateAndSaveImageAsync(
-            string name,
-            string? equipmentType,
-            string? characteristics,
-            CancellationToken ct = default)
+        public async Task<string> GenerateAndSaveImageAsync(string name, string? equipmentType, string? characteristics, CancellationToken ct = default)
         {
+            if (!IsAllowedEquipmentRequest(name, equipmentType, characteristics))
+                throw new InvalidOperationException("Запрос не относится к оборудованию/технике. Уточните наименование или тип.");
+
             var token = await GetAccessTokenAsync(ct);
             var model = _config["GigaChat:Model"] ?? "GigaChat-2";
 
@@ -142,6 +152,24 @@ namespace api_equipment_accounting.Services
             await File.WriteAllBytesAsync(fullPath, bytes, ct);
 
             return $"/images/equipment/{fileName}";
+        }
+
+        private static bool IsAllowedEquipmentRequest(string name, string? equipmentType, string? characteristics)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return false;
+
+            var text = $"{name} {equipmentType} {characteristics}".ToLowerInvariant();
+
+            if (text.Length > 400)
+                return false;
+
+            // запрет на явные не-технические запросы
+            var forbidden = new[] { "человек", "животн", "кот", "собак", "еда", "машина", "автомоб", "дом", "природа", "пейзаж" };
+            if (forbidden.Any(f => text.Contains(f)))
+                return false;
+
+            return AllowedKeywords.Any(k => text.Contains(k));
         }
     }
 }
