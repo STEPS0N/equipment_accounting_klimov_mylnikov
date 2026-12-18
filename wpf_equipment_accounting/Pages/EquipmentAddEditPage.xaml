@@ -132,7 +132,7 @@
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Текущий МОЛ" FontSize="11" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbMol" Height="34"
+                                <ComboBox x:Name="CmbMol" Height="34" Style="{StaticResource CompactCombo}"
                                           ItemsSource="{Binding ResponsiblePersons}"
                                           SelectedValuePath="Id"
                                           DisplayMemberPath="FullName"/>
