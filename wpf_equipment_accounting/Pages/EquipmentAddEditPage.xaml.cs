@@ -20,9 +20,6 @@ using wpf_equipment_accounting.Classes.Context;
 
 namespace wpf_equipment_accounting.Pages
 {
-    /// <summary>
-    /// Логика взаимодействия для EquipmentAddEditPage.xaml
-    /// </summary>
     public partial class EquipmentAddEditPage : Page
     {
         private readonly EquipmentReadDto? EditEquipment;
@@ -58,6 +55,8 @@ namespace wpf_equipment_accounting.Pages
             {
                 await LoadLookupsAsync();
                 await LoadTypesAsync();
+
+                ApplySelections();
             };
         }
 
@@ -74,19 +73,64 @@ namespace wpf_equipment_accounting.Pages
                 ResponsiblePersons.Clear();
                 foreach (var person in employees)
                     ResponsiblePersons.Add(person);
-
-                if (!Form.CurrentRoomId.HasValue && Rooms.Count > 0)
-                    Form.CurrentRoomId = Rooms[0].Id;
-
-                if (!Form.CurrentMolId.HasValue && ResponsiblePersons.Count > 0)
-                    Form.CurrentMolId = ResponsiblePersons[0].Id;
-
-                RefreshBindings();
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "Ошибка загрузки аудиторий и МОЛ", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private async Task LoadTypesAsync()
+        {
+            try
+            {
+                var types = await EquipmentTypeContext.Get();
+                EquipmentTypes.Clear();
+
+                if (types != null && types.Count > 0)
+                {
+                    foreach (var t in types)
+                        EquipmentTypes.Add(t);
+                }
+                else
+                {
+                    AddFallbackTypes();
+                }
+
+                if (EditEquipment != null && !string.IsNullOrWhiteSpace(EditEquipment.EquipmentTypeName))
+                {
+                    var current = EquipmentTypes.FirstOrDefault(t => t.Name == EditEquipment.EquipmentTypeName);
+                    if (current != null)
+                        Form.EquipmentTypeId = current.Id;
+                }
+            }
+            catch
+            {
+                AddFallbackTypes();
+            }
+        }
+
+        private void ApplySelections()
+        {
+            if (Form.EquipmentTypeId.HasValue)
+                CmbType.SelectedValue = Form.EquipmentTypeId.Value;
+            else if (EquipmentTypes.Count > 0)
+                CmbType.SelectedValue = EquipmentTypes[0].Id;
+
+            if (Form.CurrentRoomId.HasValue)
+                CmbRoom.SelectedValue = Form.CurrentRoomId.Value;
+            else if (Rooms.Count > 0)
+                CmbRoom.SelectedValue = Rooms[0].Id;
+
+            if (Form.CurrentMolId.HasValue)
+                CmbMol.SelectedValue = Form.CurrentMolId.Value;
+            else if (ResponsiblePersons.Count > 0)
+                CmbMol.SelectedValue = ResponsiblePersons[0].Id;
+
+            if (!string.IsNullOrWhiteSpace(Form.Status))
+                CmbStatus.SelectedValue = Form.Status;
+            else
+                CmbStatus.SelectedValue = "InUse";
         }
 
         public EquipmentAddEditPage(EquipmentReadDto equipment) : this()
@@ -101,6 +145,7 @@ namespace wpf_equipment_accounting.Pages
             Form.Comment = equipment.Comment;
             Form.ImageUrl = equipment.ImageUrl;
             Form.CommissionedAt = equipment.CommissionedAt ?? DateOnly.FromDateTime(DateTime.Today);
+            Form.Status = equipment.Status;
         }
 
         private void SeedLocalTestEquipment()
@@ -128,49 +173,8 @@ namespace wpf_equipment_accounting.Pages
             if (string.IsNullOrWhiteSpace(Form.Comment))
                 Form.Comment = "Тестовая позиция добавлена локально без внешнего API";
 
+            ApplySelections();
             RefreshBindings();
-        }
-
-        private async Task LoadTypesAsync()
-        {
-            try
-            {
-                var types = await EquipmentTypeContext.Get();
-                EquipmentTypes.Clear();
-
-                if (types != null && types.Count > 0)
-                {
-                    foreach (var t in types)
-                        EquipmentTypes.Add(t);
-                }
-                else
-                {
-                    AddFallbackTypes();
-                }
-
-                if (EditEquipment != null && !string.IsNullOrWhiteSpace(EditEquipment.EquipmentTypeName))
-                {
-                    var current = EquipmentTypes.FirstOrDefault(t => t.Name == EditEquipment.EquipmentTypeName);
-                    if (current != null)
-                    {
-                        Form.EquipmentTypeId = current.Id;
-                    }
-                }
-                else if (!Form.EquipmentTypeId.HasValue && EquipmentTypes.Count > 0)
-                {
-                    Form.EquipmentTypeId = EquipmentTypes[0].Id;
-                }
-
-                RefreshBindings();
-            }
-            catch
-            {
-                AddFallbackTypes();
-                if (!Form.EquipmentTypeId.HasValue && EquipmentTypes.Count > 0)
-                    Form.EquipmentTypeId = EquipmentTypes[0].Id;
-
-                RefreshBindings();
-            }
         }
 
         private void AddFallbackTypes()
@@ -186,6 +190,7 @@ namespace wpf_equipment_accounting.Pages
         {
             DataContext = null;
             DataContext = this;
+            ApplySelections();
         }
 
         private void FillTestData(object sender, RoutedEventArgs e)
@@ -241,26 +246,24 @@ namespace wpf_equipment_accounting.Pages
 
         private async void Save(object sender, RoutedEventArgs e)
         {
+            // забираем выбранные значения из ComboBox
+            Form.EquipmentTypeId = CmbType.SelectedValue as int?;
+            Form.CurrentRoomId = CmbRoom.SelectedValue as int?;
+            Form.CurrentMolId = CmbMol.SelectedValue as int?;
+            Form.Status = CmbStatus.SelectedValue?.ToString() ?? "InUse";
+
             string name = (Form.Name ?? string.Empty).Trim();
             string invNumber = (Form.InventoryNumber ?? string.Empty).Trim();
 
             if (string.IsNullOrWhiteSpace(name))
             {
-                MessageBox.Show(
-                    "Название не может быть пустым.",
-                    "Проверка данных",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                MessageBox.Show("Название не может быть пустым.", "Проверка данных", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             if (name.Length > 200)
             {
-                MessageBox.Show(
-                    "Название не должно превышать 200 символов.",
-                    "Проверка данных",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                MessageBox.Show("Название не должно превышать 200 символов.", "Проверка данных", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -271,11 +274,8 @@ namespace wpf_equipment_accounting.Pages
 
                 if (invNumber.Length == 0 || invNumber.Length > 6 || !invNumber.All(char.IsDigit))
                 {
-                    MessageBox.Show(
-                        "Введите до 6 цифр для инвентарного номера (INV- добавится автоматически).",
-                        "Проверка данных",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
+                    MessageBox.Show("Введите до 6 цифр для инвентарного номера (INV- добавится автоматически).", "Проверка данных",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
@@ -336,17 +336,13 @@ namespace wpf_equipment_accounting.Pages
 
                     if (invExists)
                     {
-                        MessageBox.Show(
-                            "Оборудование с таким инвентарным номером уже существует.",
-                            "Дубликат",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Warning);
+                        MessageBox.Show("Оборудование с таким инвентарным номером уже существует.", "Дубликат",
+                            MessageBoxButton.OK, MessageBoxImage.Warning);
                         return;
                     }
                 }
                 catch
                 {
-                    // Продолжаем сохранение при локальной работе
                 }
             }
 

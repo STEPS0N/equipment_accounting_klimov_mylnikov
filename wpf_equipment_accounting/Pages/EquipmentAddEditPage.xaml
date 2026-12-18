@@ -87,9 +87,8 @@
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Тип оборудования" FontSize="11" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <ComboBox Height="34" Style="{StaticResource CompactCombo}"
+                                <ComboBox x:Name="CmbType" Height="34" Style="{StaticResource CompactCombo}"
                                           ItemsSource="{Binding EquipmentTypes}"
-                                          SelectedValue="{Binding Form.EquipmentTypeId}"
                                           SelectedValuePath="Id"
                                           DisplayMemberPath="Name"/>
                             </StackPanel>
@@ -104,7 +103,7 @@
 
                             <StackPanel Grid.Column="6">
                                 <TextBlock Text="Статус" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <ComboBox Height="34" Style="{StaticResource CompactCombo}" SelectedValue="{Binding Form.Status}"
+                                <ComboBox x:Name="CmbStatus" Height="34" Style="{StaticResource CompactCombo}" SelectedValue="{Binding Form.Status}"
                                           SelectedValuePath="Tag">
                                     <ComboBoxItem Content="В эксплуатации" Tag="InUse"/>
                                     <ComboBoxItem Content="Резерв" Tag="Reserve"/>
@@ -123,9 +122,8 @@
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Текущая аудитория" FontSize="11" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <ComboBox Height="34" Style="{StaticResource CompactCombo}"
+                                <ComboBox x:Name="CmbRoom" Height="34" Style="{StaticResource CompactCombo}"
                                           ItemsSource="{Binding Rooms}"
-                                          SelectedValue="{Binding Form.CurrentRoomId}"
                                           SelectedValuePath="Id"
                                           DisplayMemberPath="Number"
                                           ToolTip="Выберите аудиторию из списка"/>
@@ -134,12 +132,10 @@
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Текущий МОЛ" FontSize="11" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <ComboBox Height="34" Style="{StaticResource CompactCombo}"
+                                <ComboBox x:Name="CmbMol" Height="34"
                                           ItemsSource="{Binding ResponsiblePersons}"
-                                          SelectedValue="{Binding Form.CurrentMolId}"
                                           SelectedValuePath="Id"
-                                          DisplayMemberPath="FullName"
-                                          ToolTip="Выберите сотрудника из списка"/>
+                                          DisplayMemberPath="FullName"/>
                             </StackPanel>
                         </Grid>
 
