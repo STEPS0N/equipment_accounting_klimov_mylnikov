@@ -59,10 +59,17 @@ namespace wpf_equipment_accounting.Pages
 
             Loaded += async (s, e) =>
             {
-                await LoadLookupsAsync();
-                await LoadTypesAsync();
-
-                ApplySelections();
+                LoadingOverlay.Visibility = Visibility.Visible;
+                try
+                {
+                    await LoadLookupsAsync();
+                    await LoadTypesAsync();
+                    ApplySelections();
+                }
+                finally
+                {
+                    LoadingOverlay.Visibility = Visibility.Collapsed;
+                }
             };
         }
 

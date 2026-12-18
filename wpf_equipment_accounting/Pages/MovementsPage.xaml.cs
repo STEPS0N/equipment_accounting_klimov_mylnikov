@@ -95,7 +95,18 @@ namespace wpf_equipment_accounting.Pages
         {
             InitializeComponent();
             DataContext = this;
-            Loaded += async (s, e) => await LoadDataAsync();
+            Loaded += async (s, e) =>
+            {
+                LoadingOverlay.Visibility = Visibility.Visible;
+                try
+                {
+                    await LoadDataAsync();
+                }
+                finally
+                {
+                    LoadingOverlay.Visibility = Visibility.Collapsed;
+                }
+            };
         }
 
         public MovementsPage(EquipmentReadDto equipment) : this()

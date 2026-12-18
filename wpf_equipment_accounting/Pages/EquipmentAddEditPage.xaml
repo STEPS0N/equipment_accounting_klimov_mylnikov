@@ -8,223 +8,238 @@
       d:DesignHeight="640" d:DesignWidth="880"
       Title="EquipmentAddEditPage" Background="{StaticResource AppBgBrush}">
 
-    <Grid Margin="20,16,20,16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Grid>
+        <Grid Margin="20,16,20,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,14">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="0">
-                <TextBlock Text="{Binding FormTitle, FallbackValue='Карточка оборудования'}"
-                           FontSize="20" FontWeight="SemiBold"/>
-                <TextBlock Text="Заполнение параметров позиции и генерация QR-кода при создании"
-                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0"/>
-            </StackPanel>
-
-            <Button Grid.Column="1" Style="{StaticResource WhiteBtn}"
-                    Content="Заполнить тест" Click="FillTestData"
-                    ToolTip="Подставить локальные тестовые данные"
-                    VerticalAlignment="Center"/>
-        </Grid>
-
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <Grid>
+            <Grid Grid.Row="0" Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="18"/>
-                    <ColumnDefinition Width="300"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}"
-                        BorderThickness="1" CornerRadius="6" Padding="16">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{Binding FormTitle, FallbackValue='Карточка оборудования'}"
+                       FontSize="20" FontWeight="SemiBold"/>
+                    <TextBlock Text="Заполнение параметров позиции и генерация QR-кода при создании"
+                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0"/>
+                </StackPanel>
 
-                        <TextBlock Grid.Row="0" Text="Наименование *" FontSize="11" FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                        <TextBox Grid.Row="1" Style="{StaticResource SearchBox}"
-                                 Text="{Binding Form.Name, UpdateSourceTrigger=PropertyChanged}"
-                                 Margin="0,0,0,12"/>
+                <Button Grid.Column="1" Style="{StaticResource WhiteBtn}"
+                Content="Заполнить тест" Click="FillTestData"
+                ToolTip="Подставить локальные тестовые данные"
+                VerticalAlignment="Center"/>
+            </Grid>
 
-                        <Grid Grid.Row="2" Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
-                                <ColumnDefinition Width="150"/>
-                                <ColumnDefinition Width="10"/>
-                                <ColumnDefinition Width="150"/>
-                            </Grid.ColumnDefinitions>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="18"/>
+                        <ColumnDefinition Width="300"/>
+                    </Grid.ColumnDefinitions>
 
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Инвентарный номер *" FontSize="11" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <TextBox x:Name="TxtInventoryNumber" Style="{StaticResource SearchBox}" FontFamily="Consolas"
-                                         Text="{Binding Form.InventoryNumber, UpdateSourceTrigger=PropertyChanged}"
-                                         PreviewTextInput="InventoryNumber_PreviewTextInput"
-                                         IsEnabled="{Binding IsCreateMode}"
-                                         ToolTip="Введите только цифры (до 6)"/>
-                            </StackPanel>
+                    <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}"
+                    BorderThickness="1" CornerRadius="6" Padding="16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Тип оборудования" FontSize="11" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbType" Height="34" Style="{StaticResource CompactCombo}"
-                                          ItemsSource="{Binding EquipmentTypes}"
-                                          SelectedValuePath="Id"
-                                          DisplayMemberPath="Name"/>
-                            </StackPanel>
+                            <TextBlock Grid.Row="0" Text="Наименование *" FontSize="11" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                            <TextBox Grid.Row="1" Style="{StaticResource SearchBox}"
+                             Text="{Binding Form.Name, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,0,0,12"/>
 
-                            <StackPanel Grid.Column="4">
-                                <TextBlock Text="Дата ввода" FontSize="11" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <DatePicker Height="34" VerticalContentAlignment="Center"
-                                            SelectedDate="{Binding CommissionedDate}"
-                                            Background="#FFFFFF" BorderBrush="#95D5B2" BorderThickness="1"/>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="6">
-                                <TextBlock Text="Статус" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbStatus" Height="34" Style="{StaticResource CompactCombo}" SelectedValue="{Binding Form.Status}"
-                                          SelectedValuePath="Tag">
-                                    <ComboBoxItem Content="В эксплуатации" Tag="InUse"/>
-                                    <ComboBoxItem Content="Резерв" Tag="Reserve"/>
-                                    <ComboBoxItem Content="Списано" Tag="WrittenOff"/>
-                                </ComboBox>
-                            </StackPanel>
-                        </Grid>
-
-                        <Grid Grid.Row="3" Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Текущая аудитория" FontSize="11" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbRoom" Height="34" Style="{StaticResource CompactCombo}"
-                                          ItemsSource="{Binding Rooms}"
-                                          SelectedValuePath="Id"
-                                          DisplayMemberPath="Number"
-                                          ToolTip="Выберите аудиторию из списка"/>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Текущий МОЛ" FontSize="11" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbMol" Height="34" Style="{StaticResource CompactCombo}"
-                                          ItemsSource="{Binding ResponsiblePersons}"
-                                          SelectedValuePath="Id"
-                                          DisplayMemberPath="FullName"/>
-                            </StackPanel>
-                        </Grid>
-
-                        <TextBlock Grid.Row="4" Text="Характеристики" FontSize="11" FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                        <TextBox Grid.Row="5" Text="{Binding Form.Characteristics, UpdateSourceTrigger=PropertyChanged}"
-                                 Height="74" Padding="10,8" TextWrapping="Wrap" AcceptsReturn="True"
-                                 Background="#FFFFFF" BorderBrush="#95D5B2" BorderThickness="1"
-                                 FontFamily="Segoe UI" FontSize="13" Margin="0,0,0,12"/>
-
-                        <TextBlock Grid.Row="6" Text="Комментарий" FontSize="11" FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                        <TextBox Grid.Row="7" Text="{Binding Form.Comment, UpdateSourceTrigger=PropertyChanged}"
-                                 Height="64" Padding="10,8" TextWrapping="Wrap" AcceptsReturn="True"
-                                 Background="#FFFFFF" BorderBrush="#95D5B2" BorderThickness="1"
-                                 FontFamily="Segoe UI" FontSize="13" Margin="0,0,0,12"/>
-
-                        <StackPanel Grid.Row="8">
-                            <TextBlock Text="Изображение (ImageUrl)" FontSize="11" FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                            <Grid>
+                            <Grid Grid.Row="2" Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="8"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="8"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="150"/>
                                 </Grid.ColumnDefinitions>
 
-                                <TextBox Grid.Column="0" Style="{StaticResource SearchBox}"
-                                         Text="{Binding Form.ImageUrl, UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="Путь или ссылка на изображение позиции"/>
-                                <Button Grid.Column="2" Style="{StaticResource WhiteBtn}"
-                                        Content="Выбрать фото" Click="SelectPhoto"/>
-                                <Button Grid.Column="4" Style="{StaticResource WhiteBtn}"
-                                        Content="Сгенерировать через ИИ" Click="GenerateAiPhoto"/>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Инвентарный номер *" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                    <TextBox x:Name="TxtInventoryNumber" Style="{StaticResource SearchBox}" FontFamily="Consolas"
+                                     Text="{Binding Form.InventoryNumber, UpdateSourceTrigger=PropertyChanged}"
+                                     PreviewTextInput="InventoryNumber_PreviewTextInput"
+                                     IsEnabled="{Binding IsCreateMode}"
+                                     ToolTip="Введите только цифры (до 6)"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Тип оборудования" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="CmbType" Height="34" Style="{StaticResource CompactCombo}"
+                                      ItemsSource="{Binding EquipmentTypes}"
+                                      SelectedValuePath="Id"
+                                      DisplayMemberPath="Name"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="Дата ввода" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                    <DatePicker Height="34" VerticalContentAlignment="Center"
+                                        SelectedDate="{Binding CommissionedDate}"
+                                        Background="#FFFFFF" BorderBrush="#95D5B2" BorderThickness="1"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="6">
+                                    <TextBlock Text="Статус" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="CmbStatus" Height="34" Style="{StaticResource CompactCombo}" SelectedValue="{Binding Form.Status}"
+                                      SelectedValuePath="Tag">
+                                        <ComboBoxItem Content="В эксплуатации" Tag="InUse"/>
+                                        <ComboBoxItem Content="Резерв" Tag="Reserve"/>
+                                        <ComboBoxItem Content="Списано" Tag="WrittenOff"/>
+                                    </ComboBox>
+                                </StackPanel>
                             </Grid>
+
+                            <Grid Grid.Row="3" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Текущая аудитория" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="CmbRoom" Height="34" Style="{StaticResource CompactCombo}"
+                                      ItemsSource="{Binding Rooms}"
+                                      SelectedValuePath="Id"
+                                      DisplayMemberPath="Number"
+                                      ToolTip="Выберите аудиторию из списка"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Текущий МОЛ" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="CmbMol" Height="34" Style="{StaticResource CompactCombo}"
+                                      ItemsSource="{Binding ResponsiblePersons}"
+                                      SelectedValuePath="Id"
+                                      DisplayMemberPath="FullName"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Grid.Row="4" Text="Характеристики" FontSize="11" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                            <TextBox Grid.Row="5" Text="{Binding Form.Characteristics, UpdateSourceTrigger=PropertyChanged}"
+                             Height="74" Padding="10,8" TextWrapping="Wrap" AcceptsReturn="True"
+                             Background="#FFFFFF" BorderBrush="#95D5B2" BorderThickness="1"
+                             FontFamily="Segoe UI" FontSize="13" Margin="0,0,0,12"/>
+
+                            <TextBlock Grid.Row="6" Text="Комментарий" FontSize="11" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                            <TextBox Grid.Row="7" Text="{Binding Form.Comment, UpdateSourceTrigger=PropertyChanged}"
+                             Height="64" Padding="10,8" TextWrapping="Wrap" AcceptsReturn="True"
+                             Background="#FFFFFF" BorderBrush="#95D5B2" BorderThickness="1"
+                             FontFamily="Segoe UI" FontSize="13" Margin="0,0,0,12"/>
+
+                            <StackPanel Grid.Row="8">
+                                <TextBlock Text="Изображение (ImageUrl)" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBox Grid.Column="0" Style="{StaticResource SearchBox}"
+                                     Text="{Binding Form.ImageUrl, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="Путь или ссылка на изображение позиции"/>
+                                    <Button Grid.Column="2" Style="{StaticResource WhiteBtn}"
+                                    Content="Выбрать фото" Click="SelectPhoto"/>
+                                    <Button Grid.Column="4" Style="{StaticResource WhiteBtn}"
+                                    Content="Сгенерировать через ИИ" Click="GenerateAiPhoto"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}"
+                    BorderThickness="1" CornerRadius="6" Padding="14" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Фото" FontSize="15" FontWeight="Bold"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+
+                            <Border Height="280" Background="{StaticResource AppBgBrush}"
+                            BorderBrush="#95D5B2" BorderThickness="1" CornerRadius="4"
+                            Margin="0,0,0,10">
+                                <Grid ClipToBounds="True">
+                                    <TextBlock Text="Изображение не задано" Foreground="{StaticResource TextMutedBrush}"
+                                       FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Form.ImageUrl}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Form.ImageUrl}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+
+                                    <Image Source="{Binding Form.ImageUrl}" Stretch="UniformToFill"/>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Text="QR-код формируется автоматически для карточки при сохранении новой позиции."
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap"/>
                         </StackPanel>
-                    </Grid>
-                </Border>
+                    </Border>
+                </Grid>
+            </ScrollViewer>
 
-                <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}"
-                        BorderThickness="1" CornerRadius="6" Padding="14" VerticalAlignment="Top">
-                    <StackPanel>
-                        <TextBlock Text="Фото" FontSize="15" FontWeight="Bold"
-                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+            <Grid Grid.Row="2" Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-                        <Border Height="280" Background="{StaticResource AppBgBrush}"
-                                BorderBrush="#95D5B2" BorderThickness="1" CornerRadius="4"
-                                Margin="0,0,0,10">
-                            <Grid ClipToBounds="True">
-                                <TextBlock Text="Изображение не задано" Foreground="{StaticResource TextMutedBrush}"
-                                           FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Form.ImageUrl}" Value="{x:Null}">
-                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Form.ImageUrl}" Value="">
-                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-
-                                <Image Source="{Binding Form.ImageUrl}" Stretch="UniformToFill"/>
-                            </Grid>
-                        </Border>
-
-                        <TextBlock Text="QR-код формируется автоматически для карточки при сохранении новой позиции."
-                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap"/>
-                    </StackPanel>
-                </Border>
+                <Button Grid.Column="1" Style="{StaticResource WhiteBtn}" Content="Отмена" Click="Cancel"/>
+                <Button Grid.Column="3" Style="{StaticResource PrimaryBtn}" Content="Сохранить" Click="Save"/>
             </Grid>
-        </ScrollViewer>
+        </Grid>
 
-        <Grid Grid.Row="2" Margin="0,14,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="8"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-
-            <Button Grid.Column="1" Style="{StaticResource WhiteBtn}" Content="Отмена" Click="Cancel"/>
-            <Button Grid.Column="3" Style="{StaticResource PrimaryBtn}" Content="Сохранить" Click="Save"/>
+        <Grid x:Name="LoadingOverlay" Background="#CCFFFFFF"
+              Visibility="Collapsed" Panel.ZIndex="100">
+            <Border Background="White" Padding="28,20" CornerRadius="8" BorderBrush="{StaticResource HairlineBrush}"
+                    BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <ProgressBar Style="{StaticResource LoadingProgress}"/>
+                    <TextBlock Text="Загрузка данных..." Margin="0,12,0,0" FontSize="12"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </Page>

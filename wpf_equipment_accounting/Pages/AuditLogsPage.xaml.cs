@@ -40,7 +40,18 @@ namespace wpf_equipment_accounting.Pages
         {
             InitializeComponent();
             DataContext = this;
-            Loaded += async (s, e) => await LoadLogsAsync();
+            Loaded += async (s, e) =>
+            {
+                LoadingOverlay.Visibility = Visibility.Visible;
+                try
+                {
+                    await LoadLogsAsync();
+                }
+                finally
+                {
+                    LoadingOverlay.Visibility = Visibility.Collapsed;
+                }
+            };
         }
 
         private async Task LoadLogsAsync()

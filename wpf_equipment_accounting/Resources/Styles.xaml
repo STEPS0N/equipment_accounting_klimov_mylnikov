@@ -209,4 +209,13 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+
+    <Style x:Key="LoadingProgress" TargetType="ProgressBar">
+        <Setter Property="IsIndeterminate" Value="True"/>
+        <Setter Property="Width" Value="200"/>
+        <Setter Property="Height" Value="4"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+        <Setter Property="Background" Value="{StaticResource SoftMintBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
 </ResourceDictionary>

@@ -7,114 +7,129 @@
       mc:Ignorable="d"
       Title="MovementsPage" Background="{StaticResource AppBgBrush}" d:DesignWidth="878.65">
 
-    <Grid Margin="20,15,20,15">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <Grid>
+        <Grid Margin="20,15,20,15">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,10">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+            <Grid Grid.Row="0" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-            <Grid Grid.Column="0" VerticalAlignment="Center">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <TextBlock Grid.Row="0" Text="Перемещения и МОЛ" FontSize="20" FontWeight="SemiBold"/>
-                <TextBlock Grid.Row="1" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0"
-                           Text="История передачи оборудования между аудиториями и ответственными лицами"/>
-            </Grid>
-        </Grid>
-
-        <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="14"/>
-                <ColumnDefinition Width="320"/>
-            </Grid.ColumnDefinitions>
-
-            <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="3">
-                <DataGrid Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilteredMovements}" SelectedItem="{Binding SelectedMovement}">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Дата" Binding="{Binding MovedAt, StringFormat=dd.MM.yyyy HH:mm}" Width="120"/>
-
-                        <DataGridTemplateColumn Header="Инв. №" Width="115">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding InventoryNumber}" FontFamily="Consolas" FontWeight="SemiBold"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-
-                        <DataGridTextColumn Header="Оборудование" Binding="{Binding EquipmentName}" Width="*"/>
-                        <DataGridTextColumn Header="Было (ауд.)" Binding="{Binding OldRoomDisplay}" Width="120"/>
-                        <DataGridTextColumn Header="Стало (ауд.)" Binding="{Binding NewRoomDisplay}" Width="120"/>
-                        <DataGridTextColumn Header="Было (МОЛ)" Binding="{Binding OldMolDisplay}" Width="130"/>
-                        <DataGridTextColumn Header="Стало (МОЛ)" Binding="{Binding NewMolDisplay}" Width="130"/>
-                        <DataGridTextColumn Header="Основание" Binding="{Binding Basis}" Width="140"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Border>
-
-            <Border Grid.Column="2" Padding="14,12,0,0">
-                <Grid>
+                <Grid Grid.Column="0" VerticalAlignment="Center">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Перемещения и МОЛ" FontSize="20" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Row="1" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0"
+                       Text="История передачи оборудования между аудиториями и ответственными лицами"/>
+                </Grid>
+            </Grid>
 
-                    <TextBlock Grid.Row="0" Text="Оформить перемещение" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="320"/>
+                </Grid.ColumnDefinitions>
 
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
+                <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="3">
+                    <DataGrid Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilteredMovements}" SelectedItem="{Binding SelectedMovement}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Дата" Binding="{Binding MovedAt, StringFormat=dd.MM.yyyy HH:mm}" Width="120"/>
 
-                            <TextBlock Grid.Row="0" Text="Оборудование" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                            <ComboBox Grid.Row="1" Style="{StaticResource CompactCombo}" ItemsSource="{Binding AvailableEquipment}"
-                                      SelectedItem="{Binding NewMovementEquipment}" DisplayMemberPath="Name" Margin="0,0,0,10"/>
+                            <DataGridTemplateColumn Header="Инв. №" Width="115">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding InventoryNumber}" FontFamily="Consolas" FontWeight="SemiBold"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
 
-                            <TextBlock Grid.Row="2" Text="Текущее расположение" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2"/>
-                            <TextBlock Grid.Row="3" Text="{Binding CurrentLocationText}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <DataGridTextColumn Header="Оборудование" Binding="{Binding EquipmentName}" Width="*"/>
+                            <DataGridTextColumn Header="Было (ауд.)" Binding="{Binding OldRoomDisplay}" Width="120"/>
+                            <DataGridTextColumn Header="Стало (ауд.)" Binding="{Binding NewRoomDisplay}" Width="120"/>
+                            <DataGridTextColumn Header="Было (МОЛ)" Binding="{Binding OldMolDisplay}" Width="130"/>
+                            <DataGridTextColumn Header="Стало (МОЛ)" Binding="{Binding NewMolDisplay}" Width="130"/>
+                            <DataGridTextColumn Header="Основание" Binding="{Binding Basis}" Width="140"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
 
-                            <TextBlock Grid.Row="4" Text="Новая аудитория" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                            <ComboBox Grid.Row="5" Style="{StaticResource CompactCombo}" ItemsSource="{Binding Rooms}"
-                                      SelectedItem="{Binding TargetRoom}" DisplayMemberPath="Name" Margin="0,0,0,10"/>
+                <Border Grid.Column="2" Padding="14,12,0,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-                            <TextBlock Grid.Row="6" Text="Новый МОЛ" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                            <ComboBox Grid.Row="7" Style="{StaticResource CompactCombo}" ItemsSource="{Binding ResponsiblePersons}"
-                                      SelectedItem="{Binding TargetPerson}" DisplayMemberPath="FullName" Margin="0,0,0,10"/>
+                        <TextBlock Grid.Row="0" Text="Оформить перемещение" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
 
-                            <Grid Grid.Row="8">
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
-                                
-                                <TextBlock Grid.Row="0" Text="Основание / комментарий" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <TextBox Grid.Row="1" Text="{Binding MovementComment, UpdateSourceTrigger=PropertyChanged}" Height="64" Padding="8,6" TextWrapping="Wrap"
-                                         Background="#FFFFFF" BorderBrush="#95D5B2" BorderThickness="1" FontSize="12"/>
-                            </Grid>
-                        </Grid>
-                    </ScrollViewer>
 
-                    <Button Grid.Row="2" Style="{StaticResource PrimaryBtn}" Content="Переместить" Margin="0,12,0,0" Click="ConfirmMovement"/>
-                </Grid>
+                                <TextBlock Grid.Row="0" Text="Оборудование" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                <ComboBox Grid.Row="1" Style="{StaticResource CompactCombo}" ItemsSource="{Binding AvailableEquipment}"
+                                  SelectedItem="{Binding NewMovementEquipment}" DisplayMemberPath="Name" Margin="0,0,0,10"/>
+
+                                <TextBlock Grid.Row="2" Text="Текущее расположение" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2"/>
+                                <TextBlock Grid.Row="3" Text="{Binding CurrentLocationText}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                <TextBlock Grid.Row="4" Text="Новая аудитория" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                <ComboBox Grid.Row="5" Style="{StaticResource CompactCombo}" ItemsSource="{Binding Rooms}"
+                                  SelectedItem="{Binding TargetRoom}" DisplayMemberPath="Name" Margin="0,0,0,10"/>
+
+                                <TextBlock Grid.Row="6" Text="Новый МОЛ" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                <ComboBox Grid.Row="7" Style="{StaticResource CompactCombo}" ItemsSource="{Binding ResponsiblePersons}"
+                                  SelectedItem="{Binding TargetPerson}" DisplayMemberPath="FullName" Margin="0,0,0,10"/>
+
+                                <Grid Grid.Row="8">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Text="Основание / комментарий" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                    <TextBox Grid.Row="1" Text="{Binding MovementComment, UpdateSourceTrigger=PropertyChanged}" Height="64" Padding="8,6" TextWrapping="Wrap"
+                                     Background="#FFFFFF" BorderBrush="#95D5B2" BorderThickness="1" FontSize="12"/>
+                                </Grid>
+                            </Grid>
+                        </ScrollViewer>
+
+                        <Button Grid.Row="2" Style="{StaticResource PrimaryBtn}" Content="Переместить" Margin="0,12,0,0" Click="ConfirmMovement"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <Grid x:Name="LoadingOverlay" Background="#CCFFFFFF"
+              Visibility="Collapsed" Panel.ZIndex="100">
+            <Border Background="White" Padding="28,20" CornerRadius="8" BorderBrush="{StaticResource HairlineBrush}"
+                    BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <ProgressBar Style="{StaticResource LoadingProgress}"/>
+                    <TextBlock Text="Загрузка данных..." Margin="0,12,0,0" FontSize="12"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
             </Border>
         </Grid>
     </Grid>

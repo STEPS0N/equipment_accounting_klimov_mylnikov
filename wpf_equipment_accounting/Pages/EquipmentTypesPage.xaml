@@ -8,55 +8,69 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="EquipmentTypesPage" Background="{StaticResource AppBgBrush}">
 
-    <Grid Margin="20,15,20,15">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <Grid>
+        <Grid Margin="20,15,20,15">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,10">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+            <Grid Grid.Row="0" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-            <Grid Grid.Column="0" VerticalAlignment="Center">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <TextBlock Grid.Row="0" Text="Типы оборудования" FontSize="20" FontWeight="SemiBold"/>
-                <TextBlock Grid.Row="1" Text="Справочник категорий для позиций в реестре" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0"/>
+                <Grid Grid.Column="0" VerticalAlignment="Center">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Типы оборудования" FontSize="20" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Row="1" Text="Справочник категорий для позиций в реестре" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0"/>
+                </Grid>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource WhiteBtn}" Content="Удалить" Margin="0,0,6,0" Click="DeleteType"/>
+                    <Button Style="{StaticResource WhiteBtn}" Content="Редактировать" Margin="0,0,6,0" Click="EditType"/>
+                    <Button Style="{StaticResource PrimaryBtn}" Content="Добавить тип" Click="AddType"/>
+                </StackPanel>
             </Grid>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <!--Добавил кнопку удаления в WPF-->
-                <Button Style="{StaticResource WhiteBtn}" Content="Удалить" Margin="0,0,6,0" Click="DeleteType"/>
-                <Button Style="{StaticResource WhiteBtn}" Content="Редактировать" Margin="0,0,6,0" Click="EditType"/>
-                <Button Style="{StaticResource PrimaryBtn}" Content="Добавить тип" Click="AddType"/>
-            </StackPanel>
+            <Grid Grid.Row="1" Margin="0,12,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBox Grid.Column="0" Style="{StaticResource SearchBox}" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                 ToolTip="Поиск по наименованию типа" TextChanged="Search" x:Name="search"/>
+
+                <Button Grid.Column="2" Style="{StaticResource WhiteBtn}" Content="Сброс" Click="ResetSearch"/>
+            </Grid>
+
+            <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="3">
+                <DataGrid x:Name="TypesDataGrid" Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilterTypes}" SelectedItem="{Binding SelectedType}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Наименование типа" Binding="{Binding Name, Mode=OneWay}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
         </Grid>
 
-        <Grid Grid.Row="1" Margin="0,12,0,10">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="8"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-
-            <TextBox Grid.Column="0" Style="{StaticResource SearchBox}" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
-                     ToolTip="Поиск по наименованию типа" TextChanged="Search" x:Name="search"/>
-
-            <Button Grid.Column="2" Style="{StaticResource WhiteBtn}" Content="Сброс" Click="ResetSearch"/>
+        <Grid x:Name="LoadingOverlay" Background="#CCFFFFFF"
+              Visibility="Collapsed" Panel.ZIndex="100">
+            <Border Background="White" Padding="28,20" CornerRadius="8" BorderBrush="{StaticResource HairlineBrush}"
+                    BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <ProgressBar Style="{StaticResource LoadingProgress}"/>
+                    <TextBlock Text="Загрузка данных..." Margin="0,12,0,0" FontSize="12"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
         </Grid>
-
-        <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="3">
-            <DataGrid x:Name="TypesDataGrid" Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilterTypes}" SelectedItem="{Binding SelectedType}">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Наименование типа" Binding="{Binding Name, Mode=OneWay}" Width="*"/>
-                </DataGrid.Columns>
-            </DataGrid>
-        </Border>
     </Grid>
 </Page>

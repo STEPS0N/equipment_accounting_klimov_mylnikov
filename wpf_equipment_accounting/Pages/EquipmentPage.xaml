@@ -6,222 +6,238 @@
       xmlns:local="clr-namespace:wpf_equipment_accounting.Pages"
       mc:Ignorable="d"
       Title="EquipmentPage" Background="{StaticResource AppBgBrush}" d:DesignWidth="816.703">
-    <Grid Margin="20,15,20,15">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Padding="0,0,0,10">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+    <Grid>
+        <Grid Margin="20,15,20,15">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-                <Grid Grid.Column="0" VerticalAlignment="Center">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    
-                    <TextBlock Grid.Row="0" Text="Реестр оборудования" FontSize="20" FontWeight="SemiBold"/>
-                    <TextBlock Grid.Row="1" Text="Позиции в реестре, статусы и закрепление за аудиториями и МОЛ" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0"/>
-                </Grid>
-
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Style="{StaticResource WhiteBtn}" Content="Отчёт в Excel" Margin="0,0,6,0" Click="ExportExcel"/>
-                    <Button x:Name="BtnAdd" Style="{StaticResource PrimaryBtn}" Content="Добавить" Click="AddEquipment"/>
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <Grid Grid.Row="1" Margin="0,10,0,10">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2.2*"/>
-                <ColumnDefinition Width="8"/>
-                <ColumnDefinition Width="1*"/>
-                <ColumnDefinition Width="8"/>
-                <ColumnDefinition Width="1*"/>
-                <ColumnDefinition Width="8"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-
-            <TextBox Grid.Column="0" Style="{StaticResource SearchBox}" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
-                     ToolTip="Наименование или инвентарный номер" x:Name="search"/>
-
-            <ComboBox Grid.Column="2" Style="{StaticResource CompactCombo}" ItemsSource="{Binding EquipmentTypes}"
-                      SelectedItem="{Binding SelectedType}" DisplayMemberPath="Name" x:Name="TypeCombo"/>
-
-            <ComboBox Grid.Column="4" Style="{StaticResource CompactCombo}" SelectedValuePath="Tag" SelectedValue="{Binding SelectedStatus}" x:Name="StatusCombo">
-                <ComboBoxItem Content="Все статусы" Tag="ALL" IsSelected="True"/>
-                <ComboBoxItem Content="В эксплуатации" Tag="InUse"/>
-                <ComboBoxItem Content="Резерв" Tag="Reserve"/>
-                <ComboBoxItem Content="Списано" Tag="WrittenOff"/>
-            </ComboBox>
-
-            <Button Grid.Column="6" Style="{StaticResource WhiteBtn}" Content="Сброс" Click="ResetFilters"/>
-        </Grid>
-
-        <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="15"/>
-                <ColumnDefinition Width="320"/>
-            </Grid.ColumnDefinitions>
-
-            <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="3">
-                <DataGrid Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilteredEquipment}" SelectedItem="{Binding SelectedEquipment}">
-                    <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="Инв. №" Width="125">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding InventoryNumber}" FontFamily="Consolas" FontWeight="SemiBold"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-
-                        <DataGridTextColumn Header="Наименование" Binding="{Binding Name}" Width="*"/>
-                        <DataGridTextColumn Header="Тип" Binding="{Binding EquipmentTypeName}" Width="145"/>
-                        <DataGridTextColumn Header="Ввод (Дата)" Binding="{Binding CommissionedAt, StringFormat=dd.MM.yyyy}" Width="100"/>
-
-                        <DataGridTemplateColumn Header="Состояние" Width="135">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBlock x:Name="StatusText" Text="В эксплуатации" FontSize="12" FontWeight="SemiBold"
-                                               Foreground="{StaticResource StatusInUse}" VerticalAlignment="Center"/>
-                                    <DataTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding Status}" Value="Reserve">
-                                            <Setter TargetName="StatusText" Property="Text" Value="Резерв"/>
-                                            <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource StatusReserve}"/>
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding Status}" Value="WrittenOff">
-                                            <Setter TargetName="StatusText" Property="Text" Value="Списано"/>
-                                            <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource StatusWrittenOff}"/>
-                                        </DataTrigger>
-                                    </DataTemplate.Triggers>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Border>
-
-            <Border Grid.Column="2" Padding="14,12,0,0">
+            <Border Grid.Row="0" Padding="0,0,0,10">
                 <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="Оборудование" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
-
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                        <StackPanel DataContext="{Binding SelectedEquipment}">
-                            <TextBlock Text="{Binding InventoryNumber, FallbackValue='Инвентарный номер: '}" FontFamily="Consolas" FontSize="13" FontWeight="Bold"
-                                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
-
-                            <Border Height="280" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}"
-        BorderThickness="1" CornerRadius="3" Margin="0,0,0,12">
-                                <Grid ClipToBounds="True">
-                                    <TextBlock Text="Изображение не задано"
-                   Foreground="{StaticResource TextMutedBrush}"
-                   FontSize="11"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding ImageUrl}" Value="{x:Null}">
-                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding ImageUrl}" Value="">
-                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-
-                                    <Image Source="{Binding ImageUrl}" Stretch="UniformToFill"/>
-                                </Grid>
-                            </Border>
-
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="105"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                
-                                <TextBlock Grid.Column="0" Text="Тип" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                <TextBlock Grid.Column="1" Text="{Binding EquipmentTypeName}" FontSize="12" FontWeight="Medium"/>
-                            </Grid>
-
-                            <Grid Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="105"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                
-                                <TextBlock Grid.Column="0" Text="Ввод в работу" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                <TextBlock Grid.Column="1" Text="{Binding CommissionedAt, StringFormat=dd.MM.yyyy}" FontSize="12"/>
-                            </Grid>
-
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="105"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock Grid.Column="0" Text="Аудитория" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                <TextBlock Grid.Column="1" Text="{Binding CurrentRoomNumber}" FontSize="12" FontWeight="Medium"/>
-                            </Grid>
-
-                            <Grid Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="105"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock Grid.Column="0" Text="МОЛ" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                <TextBlock Grid.Column="1" Text="{Binding CurrentMolFullName}" FontSize="12" FontWeight="Medium"/>
-                            </Grid>
-
-                            <TextBlock Text="Характеристики" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
-                            <TextBlock Text="{Binding Characteristics}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="Примечание" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
-                            <TextBlock Text="{Binding Comment}" FontSize="12" TextWrapping="Wrap"/>
-                        </StackPanel>
-                    </ScrollViewer>
-
-                    <Grid Grid.Row="2" Margin="0,12,0,0">
+                    <Grid Grid.Column="0" VerticalAlignment="Center">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="6"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <Button Grid.Row="0" Style="{StaticResource PrimaryBtn}" Content="Переместить / сменить МОЛ" Click="MoveEquipment"/>
+                        <TextBlock Grid.Row="0" Text="Реестр оборудования" FontSize="20" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Row="1" Text="Позиции в реестре, статусы и закрепление за аудиториями и МОЛ" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0"/>
+                    </Grid>
 
-                        <Grid Grid.Row="2">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="6"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="6"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource WhiteBtn}" Content="Отчёт в Excel" Margin="0,0,6,0" Click="ExportExcel"/>
+                        <Button x:Name="BtnAdd" Style="{StaticResource PrimaryBtn}" Content="Добавить" Click="AddEquipment"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-                            <Button x:Name="BtnEdit" Grid.Column="0" Style="{StaticResource WhiteBtn}" Content="Редактировать" Click="EditEquipment"/>
-                            <Button Grid.Column="2" Style="{StaticResource WhiteBtn}" Content="QR-код" Click="ShowQr"/>
-                            <Button x:Name="BtnDelete" Grid.Column="4" Style="{StaticResource WhiteBtn}" Content="Удалить" Click="DeleteEquipment"/>
+            <Grid Grid.Row="1" Margin="0,10,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2.2*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBox Grid.Column="0" Style="{StaticResource SearchBox}" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                 ToolTip="Наименование или инвентарный номер" x:Name="search"/>
+
+                <ComboBox Grid.Column="2" Style="{StaticResource CompactCombo}" ItemsSource="{Binding EquipmentTypes}"
+                  SelectedItem="{Binding SelectedType}" DisplayMemberPath="Name" x:Name="TypeCombo"/>
+
+                <ComboBox Grid.Column="4" Style="{StaticResource CompactCombo}" SelectedValuePath="Tag" SelectedValue="{Binding SelectedStatus}" x:Name="StatusCombo">
+                    <ComboBoxItem Content="Все статусы" Tag="ALL" IsSelected="True"/>
+                    <ComboBoxItem Content="В эксплуатации" Tag="InUse"/>
+                    <ComboBoxItem Content="Резерв" Tag="Reserve"/>
+                    <ComboBoxItem Content="Списано" Tag="WrittenOff"/>
+                </ComboBox>
+
+                <Button Grid.Column="6" Style="{StaticResource WhiteBtn}" Content="Сброс" Click="ResetFilters"/>
+            </Grid>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="15"/>
+                    <ColumnDefinition Width="320"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="3">
+                    <DataGrid Style="{StaticResource EquipmentGrid}" ItemsSource="{Binding FilteredEquipment}" SelectedItem="{Binding SelectedEquipment}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Инв. №" Width="125">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding InventoryNumber}" FontFamily="Consolas" FontWeight="SemiBold"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="Наименование" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Тип" Binding="{Binding EquipmentTypeName}" Width="145"/>
+                            <DataGridTextColumn Header="Ввод (Дата)" Binding="{Binding CommissionedAt, StringFormat=dd.MM.yyyy}" Width="100"/>
+
+                            <DataGridTemplateColumn Header="Состояние" Width="135">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock x:Name="StatusText" Text="В эксплуатации" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{StaticResource StatusInUse}" VerticalAlignment="Center"/>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="Reserve">
+                                                <Setter TargetName="StatusText" Property="Text" Value="Резерв"/>
+                                                <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource StatusReserve}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="WrittenOff">
+                                                <Setter TargetName="StatusText" Property="Text" Value="Списано"/>
+                                                <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource StatusWrittenOff}"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+
+                <Border Grid.Column="2" Padding="14,12,0,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Оборудование" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel DataContext="{Binding SelectedEquipment}">
+                                <TextBlock Text="{Binding InventoryNumber, FallbackValue='Инвентарный номер: '}" FontFamily="Consolas" FontSize="13" FontWeight="Bold"
+                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+
+                                <Border Height="280" Background="#FFFFFF" BorderBrush="{StaticResource HairlineBrush}"
+                                        BorderThickness="1" CornerRadius="3" Margin="0,0,0,12">
+                                    <Grid ClipToBounds="True">
+                                        <TextBlock Text="Изображение не задано"
+                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                   FontSize="11"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ImageUrl}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding ImageUrl}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+
+                                        <Image Source="{Binding ImageUrl}" Stretch="UniformToFill"/>
+                                    </Grid>
+                                </Border>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="105"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="Тип" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding EquipmentTypeName}" FontSize="12" FontWeight="Medium"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="105"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="Ввод в работу" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding CommissionedAt, StringFormat=dd.MM.yyyy}" FontSize="12"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="105"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="Аудитория" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding CurrentRoomNumber}" FontSize="12" FontWeight="Medium"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="105"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="МОЛ" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding CurrentMolFullName}" FontSize="12" FontWeight="Medium"/>
+                                </Grid>
+
+                                <TextBlock Text="Характеристики" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                <TextBlock Text="{Binding Characteristics}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="Примечание" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                <TextBlock Text="{Binding Comment}" FontSize="12" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <Grid Grid.Row="2" Margin="0,12,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="6"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Button Grid.Row="0" Style="{StaticResource PrimaryBtn}" Content="Переместить / сменить МОЛ" Click="MoveEquipment"/>
+
+                            <Grid Grid.Row="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Button x:Name="BtnEdit" Grid.Column="0" Style="{StaticResource WhiteBtn}" Content="Редактировать" Click="EditEquipment"/>
+                                <Button Grid.Column="2" Style="{StaticResource WhiteBtn}" Content="QR-код" Click="ShowQr"/>
+                                <Button x:Name="BtnDelete" Grid.Column="4" Style="{StaticResource WhiteBtn}" Content="Удалить" Click="DeleteEquipment"/>
+                            </Grid>
                         </Grid>
                     </Grid>
-                </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <Grid x:Name="LoadingOverlay" Background="#CCFFFFFF"
+              Visibility="Collapsed" Panel.ZIndex="100">
+            <Border Background="White" Padding="28,20" CornerRadius="8" BorderBrush="{StaticResource HairlineBrush}"
+                    BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <ProgressBar Style="{StaticResource LoadingProgress}"/>
+                    <TextBlock Text="Загрузка данных..." Margin="0,12,0,0" FontSize="12"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
             </Border>
         </Grid>
     </Grid>

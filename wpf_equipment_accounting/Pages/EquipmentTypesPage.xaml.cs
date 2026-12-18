@@ -33,7 +33,19 @@ namespace wpf_equipment_accounting.Pages
         {
             InitializeComponent();
             DataContext = this;
-            Loaded += async (s, e) => await LoadTypesAsync();
+            Loaded += async (s, e) =>
+            {
+                LoadingOverlay.Visibility = Visibility.Visible;
+                try
+                {
+                    await LoadTypesAsync();
+                    ApplyFilter("");
+                }
+                finally
+                {
+                    LoadingOverlay.Visibility = Visibility.Collapsed;
+                }
+            };
         }
 
         private async Task LoadTypesAsync()
