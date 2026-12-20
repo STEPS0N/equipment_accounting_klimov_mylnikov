@@ -381,6 +381,7 @@ namespace wpf_equipment_accounting.Pages
                         CurrentRoomId = Form.CurrentRoomId,
                         CurrentMolId = Form.CurrentMolId,
                         CommissionedAt = Form.CommissionedAt,
+                        Status = Form.Status,
                         ImageUrl = Form.ImageUrl,
                         ImageSource = Form.ImageSource,
                         Comment = Form.Comment
