@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:wpf_equipment_accounting.Pages"
         mc:Ignorable="d"
-        Title="MainMenu" Height="450" Width="800" MinHeight="450" MinWidth="800"
+        Title="MainMenu" Height="750" Width="1000" MinHeight="750" MinWidth="1000"
         WindowStartupLocation="CenterScreen" Background="{StaticResource AppBgBrush}">
     
     <Grid>
