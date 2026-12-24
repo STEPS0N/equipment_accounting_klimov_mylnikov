@@ -72,5 +72,18 @@ namespace wpf_equipment_accounting.Pages
                 MessageBox.Show(ex.Message, "Ошибка загрузки журнала аудита", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+
+        private async void RefreshLogs(object sender, RoutedEventArgs e)
+        {
+            LoadingOverlay.Visibility = Visibility.Visible;
+            try
+            {
+                await LoadLogsAsync();
+            }
+            finally
+            {
+                LoadingOverlay.Visibility = Visibility.Collapsed;
+            }
+        }
     }
 }
