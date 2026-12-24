@@ -65,10 +65,11 @@ namespace wpf_equipment_accounting.Pages
         private void ApplyFilter(string query)
         {
             FilterTypes.Clear();
+            string normalized = (query ?? string.Empty).Trim();
 
-            var filtered = string.IsNullOrWhiteSpace(query)
+            var filtered = string.IsNullOrWhiteSpace(normalized)
                 ? AllTypes
-                : AllTypes.Where(t => t.Name.Contains(query));
+                : AllTypes.Where(t => t.Name.Contains(normalized, StringComparison.OrdinalIgnoreCase));
 
             foreach (var type in filtered)
                 FilterTypes.Add(type);
@@ -126,5 +127,17 @@ namespace wpf_equipment_accounting.Pages
             NavigationService.Navigate(new EquipmentTypeAddEditPage());
         }
 
+        private async void RefreshTypes(object sender, RoutedEventArgs e)
+        {
+            LoadingOverlay.Visibility = Visibility.Visible;
+            try
+            {
+                await LoadTypesAsync();
+            }
+            finally
+            {
+                LoadingOverlay.Visibility = Visibility.Collapsed;
+            }
+        }
     }
 }

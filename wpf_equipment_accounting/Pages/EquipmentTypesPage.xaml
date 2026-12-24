@@ -32,6 +32,7 @@
                 </Grid>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource WhiteBtn}" Content="Обновить" Margin="0,0,6,0" Click="RefreshTypes"/>
                     <Button Style="{StaticResource WhiteBtn}" Content="Удалить" Margin="0,0,6,0" Click="DeleteType"/>
                     <Button Style="{StaticResource WhiteBtn}" Content="Редактировать" Margin="0,0,6,0" Click="EditType"/>
                     <Button Style="{StaticResource PrimaryBtn}" Content="Добавить тип" Click="AddType"/>
