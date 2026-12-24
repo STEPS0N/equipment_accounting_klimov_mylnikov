@@ -33,6 +33,7 @@
                     </Grid>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource WhiteBtn}" Content="Обновить" Margin="0,0,6,0" Click="RefreshEquipment"/>
                         <Button Style="{StaticResource WhiteBtn}" Content="Отчёт в Excel" Margin="0,0,6,0" Click="ExportExcel"/>
                         <Button x:Name="BtnAdd" Style="{StaticResource PrimaryBtn}" Content="Добавить" Click="AddEquipment"/>
                     </StackPanel>

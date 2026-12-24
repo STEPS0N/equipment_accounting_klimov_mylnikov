@@ -370,5 +370,19 @@ namespace wpf_equipment_accounting.Pages
 
             NavigationService?.Navigate(new QrCodePage(SelectedEquipment));
         }
+
+        private async void RefreshEquipment(object sender, RoutedEventArgs e)
+        {
+            LoadingOverlay.Visibility = Visibility.Visible;
+            try
+            {
+                await LoadTypesAsync();
+                await LoadEquipmentAsync();
+            }
+            finally
+            {
+                LoadingOverlay.Visibility = Visibility.Collapsed;
+            }
+        }
     }
 }
