@@ -45,18 +45,6 @@ namespace wpf_equipment_accounting.Classes
 
         public static async Task EnsureLoadedAsync(bool forceRefresh = false)
         {
-            if (LocalTestDataStore.UseLocalTestData)
-            {
-                _roomsCache = LocalTestDataStore.Rooms
-                    .Select(r => new RoomApiDto { Id = r.Id, Number = r.Name })
-                    .ToList();
-
-                _employeesCache = LocalTestDataStore.ResponsiblePersons
-                    .Select(p => new EmployeeApiDto { Id = p.Id, FullName = p.FullName })
-                    .ToList();
-                return;
-            }
-
             if (!forceRefresh && _roomsCache.Count > 0 && _employeesCache.Count > 0)
                 return;
 
@@ -74,13 +62,6 @@ namespace wpf_equipment_accounting.Classes
 
         public static async Task<List<RoomApiDto>> GetRoomsFromApiAsync()
         {
-            if (LocalTestDataStore.UseLocalTestData)
-            {
-                return LocalTestDataStore.Rooms
-                    .Select(r => new RoomApiDto { Id = r.Id, Number = r.Name })
-                    .ToList();
-            }
-
             var url = ExternalAuthConfig.BuildRoomsUrl();
             var response = await _httpClient.GetAsync(url);
             var body = await response.Content.ReadAsStringAsync();
@@ -93,13 +74,6 @@ namespace wpf_equipment_accounting.Classes
 
         public static async Task<List<EmployeeApiDto>> GetEmployeesFromApiAsync()
         {
-            if (LocalTestDataStore.UseLocalTestData)
-            {
-                return LocalTestDataStore.ResponsiblePersons
-                    .Select(p => new EmployeeApiDto { Id = p.Id, FullName = p.FullName })
-                    .ToList();
-            }
-
             var url = ExternalAuthConfig.BuildUrl(ExternalAuthConfig.EmployeesEndpoint);
             var response = await _httpClient.GetAsync(url);
             var body = await response.Content.ReadAsStringAsync();
@@ -118,12 +92,6 @@ namespace wpf_equipment_accounting.Classes
         {
             if (id <= 0)
                 return null;
-
-            if (LocalTestDataStore.UseLocalTestData)
-            {
-                var p = LocalTestDataStore.ResponsiblePersons.FirstOrDefault(x => x.Id == id);
-                return p == null ? null : new EmployeeApiDto { Id = p.Id, FullName = p.FullName };
-            }
 
             var cached = _employeesCache.FirstOrDefault(e => e.Id == id);
             if (cached != null)
