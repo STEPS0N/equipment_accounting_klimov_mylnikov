@@ -38,9 +38,30 @@ namespace wpf_equipment_accounting.Pages
             get => _newMovementEquipment;
             set
             {
+                if (_newMovementEquipment?.Id == value?.Id)
+                    return;
+
                 _newMovementEquipment = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(CurrentLocationText));
+
+                if (value != null && LoadingOverlay.Visibility != Visibility.Visible)
+                    ReloadHistorySafeAsync(value.Id);
+                else if (value == null)
+                    FilteredMovements.Clear();
+            }
+        }
+
+        private async Task ReloadHistorySafeAsync(int equipmentId)
+        {
+            try
+            {
+                await ReloadHistoryAsync(equipmentId);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка загрузки истории",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

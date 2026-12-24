@@ -48,7 +48,7 @@ namespace wpf_equipment_accounting.Pages
         {
             try
             {
-                string url = $"http://localhost:5000/api/Equipment/view/{Uri.EscapeDataString(inventoryNumber)}";
+                string url = $"http://192.168.100.7:5000/api/Equipment/view/{Uri.EscapeDataString(inventoryNumber)}";
 
                 using var qrGenerator = new QRCodeGenerator();
                 using var qrCodeData = qrGenerator.CreateQrCode(url, QRCodeGenerator.ECCLevel.Q);
