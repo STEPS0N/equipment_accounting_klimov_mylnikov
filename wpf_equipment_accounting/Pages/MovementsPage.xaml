@@ -30,6 +30,10 @@
                     <TextBlock Grid.Row="1" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0"
                        Text="История передачи оборудования между аудиториями и ответственными лицами"/>
                 </Grid>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource WhiteBtn}" Content="Обновить" Click="RefreshMovements"/>
+                </StackPanel>
             </Grid>
 
             <Grid Grid.Row="2">

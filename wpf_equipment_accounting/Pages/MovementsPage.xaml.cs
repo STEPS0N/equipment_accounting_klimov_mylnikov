@@ -290,5 +290,31 @@ namespace wpf_equipment_accounting.Pages
                 MessageBox.Show(ex.Message, "Ошибка перемещения", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+
+        private async void RefreshMovements(object sender, RoutedEventArgs e)
+        {
+            int? currentEqId = NewMovementEquipment?.Id;
+            LoadingOverlay.Visibility = Visibility.Visible;
+            try
+            {
+                PreselectedEquipment = null;
+                NewMovementEquipment = null;
+                await LoadDataAsync();
+
+                if (currentEqId.HasValue && NewMovementEquipment?.Id != currentEqId.Value)
+                {
+                    var refreshed = AvailableEquipment.FirstOrDefault(x => x.Id == currentEqId.Value);
+                    if (refreshed != null)
+                    {
+                        NewMovementEquipment = refreshed;
+                        await ReloadHistoryAsync(refreshed.Id);
+                    }
+                }
+            }
+            finally
+            {
+                LoadingOverlay.Visibility = Visibility.Collapsed;
+            }
+        }
     }
 }
